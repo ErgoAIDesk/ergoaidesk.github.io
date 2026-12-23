@@ -8,7 +8,7 @@ lokal di `web/vendor`, sehingga aplikasi dapat berjalan offline setelah terpasan
 Sajikan `web/` lewat **https** (kamera mewajibkan konteks aman). Di Chrome Android pilih *Install app*; di Safari iOS *Share > Add to Home Screen*.
 
 ## APK Android yang tersinkron otomatis (alur A, default)
-`mobile/capacitor.config.json` memakai `server.url = https://ergoaidesk.github.io/ergoaidesk/`: APK hanya cangkang yang memuat situs GitHub Pages. Akibatnya:
+`mobile/capacitor.config.json` memakai `server.url = https://ergoaidesk.github.io/`: APK hanya cangkang yang memuat situs GitHub Pages. Akibatnya:
 - **Perbaikan pada `web/`**: `git push` → alur "Terbitkan web ke GitHub Pages" → semua APK terpasang memuat versi baru pada pembukaan berikutnya. Tidak perlu membangun atau memasang ulang APK.
 - **APK dibangun sekali**: Actions → "Bangun APK Android" → Run workflow. Hasilnya muncul di Releases (`apk-terbaru`) dan sebagai artifact. Alur ini juga berjalan otomatis bila folder `mobile/` berubah (mis. izin, ikon, versi), bukan saat `web/` berubah.
 - **Tema dan beranda 3D ikut otomatis** karena APK memuat situs yang sama (ikon peluncur APK baru berubah setelah APK dibangun ulang).

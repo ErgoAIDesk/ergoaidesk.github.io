@@ -25,7 +25,7 @@ function renderLangSwitch() {
   langEl.setAttribute("role", "group"); setAttr(langEl, "aria-label", "Pilih bahasa");
 }
 
-const NAV = [["#/", "nav.home", "home"], ["#/analisis", "nav.analysis", "camera"], ["#/riwayat", "nav.history", "history"], ["#/edukasi", "nav.education", "book"], ["#/profil", "nav.profile", "user"]];
+const NAV = [["#/", "nav.home", "home"], ["#/riwayat", "nav.history", "history"], ["#/analisis", "nav.analysis", "camera"], ["#/edukasi", "nav.education", "book"], ["#/profil", "nav.profile", "user"]];
 
 export const app = {
   navigate: (hash) => { if (location.hash === hash) route(); else location.hash = hash; },
@@ -59,9 +59,12 @@ function renderThemeBtn() {
 }
 export function toggleTheme() {
   const next = effectiveTheme() === "dark" ? "light" : "dark";
-  document.documentElement.classList.add("theme-anim"); setTimeout(() => document.documentElement.classList.remove("theme-anim"), 450);
-  setSettings({ theme: next }); applyTheme();
-  if (location.hash.startsWith("#/profil")) route();
+  const apply = () => { setSettings({ theme: next }); applyTheme(); if (location.hash.startsWith("#/profil")) route(); };
+  const root = document.documentElement;
+  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {   // tema baru menyebar dari tombolnya
+    const r = document.getElementById("themebtn").getBoundingClientRect(); root.style.setProperty("--tx", `${r.x + r.width / 2}px`); root.style.setProperty("--ty", `${r.y + r.height / 2}px`);
+    root.classList.add("theme-vt"); document.startViewTransition(apply).finished.finally(() => root.classList.remove("theme-vt"));
+  } else apply();
 }
 
 function ensureConsent() {
@@ -100,9 +103,17 @@ function renderAccount() {
   }
 }
 
+const navInd = h("span", { class: "nav-ind", "aria-hidden": "true" });
+/** Geser penanda aktif ke menu yang sedang dibuka. */
+function moveInd() {
+  const a = navEl.querySelector(".nav-item.active"); navInd.style.opacity = a ? "1" : "0"; if (!a) return;
+  navInd.style.width = `${a.offsetWidth}px`; navInd.style.transform = `translateX(${a.offsetLeft}px)`;
+}
+addEventListener("resize", moveInd); document.fonts?.ready.then(() => moveInd());
+
 function renderShell() {
   renderAccount();
-  navEl.replaceChildren(...NAV.map(([href, key, ic]) => h("a", { href, class: "nav-item", "data-href": href }, icon(ic, 22), h("span", {}, t(key)))));
+  navEl.replaceChildren(...NAV.map(([href, key, ic]) => h("a", { href, class: "nav-item", "data-href": href }, icon(ic, 22), h("span", {}, t(key)))), navInd);
   document.getElementById("brand-tag").textContent = t("app.tagline");
 }
 
@@ -137,6 +148,7 @@ function route() {
   setTitle(`${hit[2]} · Ergo AI Desk`);
   const base = hash.startsWith("#/hasil") || hash.startsWith("#/sesi") ? "#/analisis" : hash === "" ? "#/" : hash;
   navEl.querySelectorAll(".nav-item").forEach((a) => { const on = a.dataset.href === base; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  moveInd();
   window.scrollTo(0, 0);
   mainEl.focus({ preventScroll: true });
   scanFx(mainEl);
@@ -163,7 +175,7 @@ retranslateDom();
 onLangChange(() => {
   renderLangSwitch(); renderThemeBtn();
   document.title = tr(titleSrc);
-  retranslateDom();
+  retranslateDom(); moveInd();
   const hash = location.hash;
   if (isAuthed() && (hash.startsWith("#/hasil") || hash.startsWith("#/sesi") || hash.startsWith("#/profil"))) route();   // kanvas hasil digambar ulang
 });

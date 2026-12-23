@@ -1,4 +1,5 @@
 // Gerbang masuk: wajib sebelum aplikasi dipakai. Pilihan: masuk, daftar, atau lanjut sebagai tamu (data sementara).
+import { Figure } from "./art.js";
 import { h, icon, modal, toast } from "./dom.js";
 import { login, register, continueAsGuest, detectBackend, adoptGuest, discardGuest, hasGuestData, takeReturnTo } from "../auth.js";
 import { MIN_PASSWORD } from "../config.js";
@@ -20,6 +21,7 @@ export function AuthView(app) {
     } else { toast(mode === "login" ? "Berhasil masuk." : "Akun dibuat.", "ok"); go(); }
   }
 
+  const fig = Figure().loop();
   function draw() {
     const email = h("input", { type: "email", required: true, autocomplete: "email", id: "au-email", inputmode: "email", autocapitalize: "none" });
     const pass = h("input", { type: "password", required: true, autocomplete: mode === "login" ? "current-password" : "new-password", id: "au-pass" });
@@ -46,7 +48,8 @@ export function AuthView(app) {
       : backend === "cloud" ? h("p", { class: "auth-note ok small" }, icon("check", 16), h("span", {}, "Akun tersimpan di server: dapat dipakai di beberapa perangkat."))
       : h("p", { class: "auth-note warn small" }, icon("info", 16), h("span", {}, "Server akun belum tersedia. Akun dibuat di perangkat ini saja: tidak ikut ke perangkat lain dan kata sandi tidak dapat dipulihkan. Data hanya terlindungi dari pengguna lain di aplikasi, bukan dienkripsi."));
 
-    root.replaceChildren(h("div", { class: "auth-card card" },
+    root.replaceChildren(h("aside", { class: "auth-hero" }, h("p", { class: "eyebrow" }, "Skrining awal ergonomi komputer"), h("h2", {}, "Duduk lebih baik, mulai dari satu foto."), fig.el,
+      h("ul", {}, ["Diproses di perangkat", "Tampak samping dan atas", "Real-time atau foto"].map((x) => h("li", {}, icon("check", 16), h("span", {}, x))))), h("div", { class: "auth-card card" },
       h("h1", {}, "Masuk ke Ergo AI Desk"),
       h("p", { class: "lead" }, "Masuk agar hasil analisis tersimpan di akun Anda. Foto dan video tidak pernah disimpan."),
       h("div", { class: "seg", role: "tablist", "aria-label": "Masuk atau daftar" },

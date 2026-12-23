@@ -59,4 +59,4 @@ jobs:
           gh release delete apk-terbaru --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
           gh release create apk-terbaru ErgoAIDesk-debug.apk --repo "$GITHUB_REPOSITORY" \
             --title "APK Android terbaru (debug)" \
-            --notes "APK debug yang memuat https://ergoaidesk.github.io/ergoaidesk/. Belum diuji pada perangkat nyata. Dibangun dari commit $GITHUB_SHA."
+            --notes "APK debug yang memuat https://ergoaidesk.github.io/. Belum diuji pada perangkat nyata. Dibangun dari commit $GITHUB_SHA."

@@ -1,4 +1,5 @@
 // Tampilan Analisis: kamera real-time + unggah foto, kerangka dinamis, indikator kualitas, perekaman 3 detik.
+import { Figure, headArt } from "./art.js";
 import { h, icon, toast } from "./dom.js";
 import { t } from "../i18n/index.js";
 import { getSettings, uid } from "../store.js";
@@ -89,7 +90,8 @@ export function AnalysisView(app) {
   const ctx = canvas.getContext("2d");
   const msg = h("div", { class: "stage-msg", "aria-live": "polite" });
   const progress = h("div", { class: "progress", hidden: true }, h("div", { class: "bar" }));
-  const stage = h("div", { class: "stage" }, video, canvas, msg, progress);
+  const idle = h("div", { class: "stage-idle", "aria-hidden": "true" }, Figure({ cls: "scan" }).loop().el);
+  const stage = h("div", { class: "stage" }, video, canvas, idle, msg, progress);
   const qualityBox = h("ul", { class: "quality", "aria-label": "Indikator kualitas pengambilan gambar" });
   const liveBox = h("ul", { class: "live-metrics", "aria-label": "Nilai sementara" });
   const rotNote = h("p", { class: "view-note rot-note", role: "note", hidden: true });
@@ -152,7 +154,7 @@ export function AnalysisView(app) {
       manualSel("foot_support", "Telapak kaki", [["", "Tidak yakin"], ["lantai", "Menapak lantai"], ["footrest", "Di penyangga kaki"], ["menggantung", "Menggantung"]])));
 
   root.append(
-    h("header", { class: "view-head" }, h("h1", {}, "Analisis postur"), leadEl),
+    h("header", { class: "view-head" }, headArt("analysis"), h("h1", {}, "Analisis postur"), leadEl),
     seg, autoToggle, viewNote,
     h("div", { class: "analysis-grid" },
       h("div", { class: "col-main" }, stage, controls, autoNote, rotNote, photoBox, fileInput),
@@ -208,9 +210,9 @@ export function AnalysisView(app) {
   }
   function showMsg(text, kind = "info", actions = []) {
     msg.replaceChildren(h("div", { class: `msg ${kind}` }, h("p", {}, text), actions.length ? h("div", { class: "row" }, ...actions) : null));
-    msg.hidden = !text;
+    msg.hidden = !text; idle.hidden = !/^Kamera belum aktif/.test(text || "");
   }
-  const hideMsg = () => { msg.hidden = true; msg.replaceChildren(); };
+  const hideMsg = () => { idle.hidden = true; msg.hidden = true; msg.replaceChildren(); };
 
   function paintIdle() {
     canvas.width = 640; canvas.height = 480;

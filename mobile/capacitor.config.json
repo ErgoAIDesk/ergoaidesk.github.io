@@ -3,7 +3,7 @@
   "appName": "Ergo AI Desk",
   "webDir": "www",
   "server": {
-    "url": "https://ergoaidesk.github.io/ergoaidesk/",
+    "url": "https://ergoaidesk.github.io/",
     "allowNavigation": ["ergoaidesk.github.io"],
     "errorPath": "offline.html",
     "androidScheme": "https",

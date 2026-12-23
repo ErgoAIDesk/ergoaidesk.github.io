@@ -21,3 +21,6 @@ Progres gulir, penampakan bertahap saat menggulir, paralaks hero, kilau & miring
 - Tombol matahari/bulan di bilah atas (atau **Alt+D**) mengganti mode terang/gelap dan disimpan di perangkat. "Ikuti perangkat" tetap tersedia di Profil.
 - Terang: dominan putih dengan aksen biru. Gelap: dominan biru. Kuning hanya untuk ajakan utama; hijau/jingga/merah hanya untuk status. Variabelnya ada di blok "PALET v4" pada `css/app.css`.
 - Font disimpan di `web/fonts` (lisensi SIL OFL): Bricolage Grotesque untuk judul, Plus Jakarta Sans untuk isi.
+
+## Ilustrasi
+Semua gambar ada di `js/ui/art.js`: SVG asli dengan satu tokoh yang posenya dihitung (membungkuk, tegak, meregang). Ilustrasi hanya hiasan, bukan hasil ukur, dan diam bila perangkat memakai "kurangi gerak".

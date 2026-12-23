@@ -38,7 +38,7 @@ export function scan(main) {
   if (reduced()) return;
   const obs = revealer();
   const live = main.querySelector(".stage, .controls-live");                 // layar kamera/analisis langsung: jangan disembunyikan
-  const sel = ".card, .hero-panel, .photo-card, .hitem, .view-sec > h2, .stats, .kpi, .faq, .cta-band, .edu-card, .grid3 > *, details";
+  const sel = ".card, .hero-panel, .photo-card, .hitem, .view-sec > h2, .stats, .kpi, .faq, .cta-band, .story-step, .brk, .edu-card, .grid3 > *, details";
   let i = 0;
   main.querySelectorAll(sel).forEach((el) => {
     if (el.closest(".dialog, .stage") || el.dataset.fx || (live && el.closest(".live-panel"))) return;
@@ -113,7 +113,7 @@ function scrollFx() {
     top.classList.toggle("show", y > 480); top.style.setProperty("--p", `${Math.round(p * 360)}deg`);
     document.body.classList.toggle("scrolled", y > 12);
     const dy = y - last;
-    if (Math.abs(dy) > 6) { document.body.classList.toggle("nav-hide", dy > 0 && y > 140 && innerWidth < 900); last = y; }
+    if (Math.abs(dy) > 6) { document.body.classList.toggle("nav-hide", dy > 0 && y > 140 && innerWidth < 960); last = y; }
   };
   addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener("hashchange", () => { last = 0; document.body.classList.remove("nav-hide"); });

@@ -1,5 +1,5 @@
 // Menyiapkan ./www untuk Capacitor.
-//   Mode default ("jarak jauh"): APK memuat https://ergoaidesk.github.io/ergoaidesk/ (lihat server.url di capacitor.config.json),
+//   Mode default ("jarak jauh"): APK memuat https://ergoaidesk.github.io/ (lihat server.url di capacitor.config.json),
 //   sehingga perbaikan pada ../web sampai ke aplikasi otomatis setelah GitHub Pages terbit. www hanya berisi halaman cadangan offline.html.
 //   Mode --bundle: menyalin seluruh ../web (tanpa sw.js) agar aplikasi berjalan dari berkas lokal. Untuk memakainya, hapus
 //   "url", "allowNavigation", dan "errorPath" dari bagian "server" pada capacitor.config.json.

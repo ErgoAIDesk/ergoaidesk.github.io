@@ -8,6 +8,7 @@ import { listHistory, deleteResult, clearHistory, getSettings, setSettings, getT
 import { api } from "../api.js";
 import { getAuth, isGuest, logout, showGate, deleteAccount as authDelete } from "../auth.js";
 import { Hero3D } from "./hero3d.js";
+import { Figure, headArt, eduArt, PostureStory, BreakTimer } from "./art.js";
 
 const mark = (s) => (s === "sesuai" ? "✓" : s === "perlu_diperhatikan" ? "!" : "?");
 
@@ -25,7 +26,7 @@ export function HomeView() {
     ["Pergelangan tangan dan telapak kaki", "perkiraan, deteksi tangan/kaki kurang andal"],
     ["Jarak monitor, tinggi layar, kontak punggung", "tidak diukur dari gambar; diisi pengguna"]
   ];
-  const hero3d = Hero3D();
+  const hero3d = Hero3D(), story = PostureStory(), brk = BreakTimer();
   const ticker = ["Real-time dari kamera", "Unggah banyak foto sekaligus", "Tampak samping dan atas", "Asimetri kiri–kanan", "Kalibrasi sudut kamera", "Diproses di perangkat", "Bahasa Indonesia dan English"];
   const kpis = [[33, "titik tubuh dibaca (BlazePose)"], [0, "foto atau video yang disimpan"], [2, "bahasa: Indonesia dan English"]];
   const faqs = [
@@ -46,9 +47,11 @@ export function HomeView() {
         h("div", { class: "controls" },
           h("a", { class: "btn cta lg", href: "#/analisis" }, icon("camera", 20), h("span", {}, t("btn.start"))),
           h("a", { class: "btn glass lg", href: "#/analisis" }, h("span", {}, t("btn.try")))),
-        h("ul", { class: "pills" }, pills.map(([txt, ic]) => h("li", {}, icon(ic, 16), h("span", {}, txt))))),
+        h("ul", { class: "pills" }, pills.map(([txt, ic]) => h("li", {}, icon(ic, 16), h("span", {}, txt)))),
+        Figure().loop().el),
       h("div", { class: "hero-3d" }, hero3d.el)),
     h("div", { class: "ticker", "aria-hidden": "true" }, h("div", { class: "ticker-track" }, [...ticker, ...ticker].map((x) => h("span", { class: "tick" }, x)))),
+    story.el,
     h("div", { class: "kpis" }, kpis.map(([n, l]) => h("div", { class: "kpi" }, h("span", { class: "stat-n" }, n), h("span", { class: "kpi-l" }, l)))),
     h("div", { class: "grid3" },
       h("div", { class: "card feat f1" }, h("span", { class: "ico" }, icon("shield", 24)), h("h2", { class: "h3" }, "Privasi lebih dulu"), h("p", {}, t("privacy.short")), h("a", { href: "#/privasi" }, "Baca pemberitahuan privasi")),
@@ -56,17 +59,19 @@ export function HomeView() {
       h("div", { class: "card feat f3" }, h("span", { class: "ico" }, icon("book", 24)), h("h2", { class: "h3" }, "Belajar sambil memperbaiki"), h("p", {}, "Pustaka edukasi singkat membedakan panduan umum dari yang benar-benar terukur."), h("a", { href: "#/edukasi" }, "Buka edukasi"))),
     h("div", { class: "card steps-card" }, h("p", { class: "eyebrow" }, "Empat langkah"), h("h2", { class: "h3" }, "Cara kerja"), h("ol", { class: "steps" }, steps.map(([n, a, b]) => h("li", {}, h("span", { class: "step-n", "aria-hidden": "true" }, n), h("div", {}, h("strong", {}, a), h("p", { class: "muted" }, b)))))),
     h("div", { class: "card" }, h("h2", { class: "h3" }, "Yang dianalisis dan seberapa dapat dipercaya"), h("ul", { class: "analyzed" }, analyzed.map(([a, b]) => h("li", {}, h("strong", {}, a), h("span", { class: "muted" }, ` — ${b}`))))),
+    brk.el,
     h("div", { class: "card faq-card" }, h("p", { class: "eyebrow" }, "Pertanyaan umum"), h("h2", { class: "h3" }, "Yang sering ditanyakan"),
       faqs.map(([q, a]) => h("details", { class: "faq" }, h("summary", {}, h("span", {}, q), h("span", { class: "plus", "aria-hidden": "true" })), h("p", { class: "faq-a" }, a)))),
     h("div", { class: "cta-band" }, h("div", {}, h("h2", {}, "Siap mencoba?"), h("p", {}, "Mulai dengan kamera, atau coba dulu dengan mode simulasi tanpa kamera.")),
       h("div", { class: "controls" }, h("a", { class: "btn cta lg", href: "#/analisis" }, icon("camera", 20), h("span", {}, t("btn.start"))), h("a", { class: "btn glass lg", href: "#/analisis" }, h("span", {}, t("btn.try"))))),
     h("div", { class: "card warn-card" }, h("h2", { class: "h3" }, "Batasan analisis"), h("p", {}, t("disclaimer")))
-  ), destroy() { hero3d.destroy(); } };
+  ), destroy() { hero3d.destroy(); story.destroy(); brk.destroy(); } };
   return home;
 }
 /* ------------------------------ Riwayat ------------------------------ */
 export function HistoryView(app) {
   const root = h("section", { class: "view history" });
+  const put = (...kids) => root.replaceChildren(...kids.filter(Boolean));
   const selected = new Set();
   let serverItems = [];
 
@@ -75,8 +80,8 @@ export function HistoryView(app) {
     const all = [...local];
     for (const s of serverItems) if (!local.some((l) => l.serverId === s.id || l.id === s.client_id)) all.push({ id: `srv:${s.id}`, serverOnly: true, serverId: s.id, createdAt: s.created_at, isDemo: s.is_demo, overall: s.overall, source: s.source, view: s.view, metrics: s.metrics || [] });
     all.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-    root.replaceChildren(
-      h("header", { class: "view-head" }, h("h1", {}, "Riwayat analisis"), h("p", { class: "lead" }, "Bandingkan hasil dari waktu ke waktu. Pilih dua sesi untuk melihat perbedaannya."),
+    put(
+      h("header", { class: "view-head" }, headArt("history"), h("h1", {}, "Riwayat analisis"), h("p", { class: "lead" }, "Bandingkan hasil dari waktu ke waktu. Pilih dua sesi untuk melihat perbedaannya."),
         isGuest() ? h("p", { class: "banner demo", role: "note" }, icon("info", 18), h("span", {}, "Mode tamu: sesi di bawah ini hanya sementara dan hilang saat tab/aplikasi ditutup.")) : null),
       all.length === 0 ? h("div", { class: "card empty" }, icon("history", 28), h("h2", { class: "h3" }, "Belum ada sesi tersimpan"),
         h("p", {}, isGuest() ? "Hasil yang Anda simpan di mode tamu muncul di sini, tetapi hanya sementara. Masuk untuk menyimpan permanen." : "Setelah analisis, tekan “Simpan hasil” untuk menyimpannya di akun Anda. Foto tidak pernah disimpan."), h("a", { class: "btn primary", href: "#/analisis" }, "Mulai analisis")) : null,
@@ -156,14 +161,14 @@ export function EducationView() {
   const render = () => {
     chips.replaceChildren(...topics.map((tp) => h("button", { type: "button", class: `chip btnchip${tp === active ? " on" : ""}`, "aria-pressed": String(tp === active), onclick: () => { active = tp; render(); } }, tp)));
     list.replaceChildren(...EDUCATION.filter((e) => active === "Semua" || e.topic === active).map((e) => h("details", { class: "card edu" },
-      h("summary", {}, h("span", { class: "edu-title" }, e.title), h("span", { class: `chip ${e.kind}` }, e.kind === "terukur" ? "Terkait aspek terukur" : "Panduan umum")),
+      h("summary", {}, eduArt(e.topic), h("span", { class: "edu-title" }, e.title), h("span", { class: `chip ${e.kind}` }, e.kind === "terukur" ? "Terkait aspek terukur" : "Panduan umum")),
       e.body.map((p) => h("p", {}, p)),
       e.kind === "terukur" ? h("p", { class: "small muted" }, "Bagian terukur oleh aplikasi bersifat perkiraan dari gambar 2D. Bagian lain pada kartu ini adalah panduan umum.") : null,
       e.source ? h("p", { class: "small" }, "Sumber: ", h("a", { href: e.source.url, target: "_blank", rel: "noopener noreferrer" }, e.source.title)) : h("p", { class: "small muted" }, "Panduan penggunaan aplikasi; bukan klaim ilmiah."))));
   };
   render();
   return { el: h("section", { class: "view edu" },
-    h("header", { class: "view-head" }, h("h1", {}, "Edukasi ergonomi"), h("p", { class: "lead" }, "Panduan singkat pengaturan workstation. Setiap kartu menyebut mana yang panduan umum dan mana yang terkait hasil ukur aplikasi.")),
+    h("header", { class: "view-head" }, headArt("learn"), h("h1", {}, "Edukasi ergonomi"), h("p", { class: "lead" }, "Panduan singkat pengaturan workstation. Setiap kartu menyebut mana yang panduan umum dan mana yang terkait hasil ukur aplikasi.")),
     chips, list,
     h("div", { class: "card" }, h("h2", { class: "h3" }, "Rujukan"), h("ul", {}, SOURCES.map((s) => h("li", {}, h("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.title), h("span", { class: "muted small" }, ` — ${s.note}`)))))) };
 }
@@ -176,7 +181,7 @@ export function ProfileView(app) {
   const render = () => {
     const s = getSettings(), loggedIn = !!getToken();
     root.replaceChildren(
-      h("header", { class: "view-head" }, h("h1", {}, "Profil dan pengaturan")),
+      h("header", { class: "view-head" }, headArt("profile"), h("h1", {}, "Profil dan pengaturan")),
       h("div", { class: "card" }, h("h2", { class: "h3" }, "Akun"), accountBox()),
       h("div", { class: "card" }, h("h2", { class: "h3" }, "Tampilan dan bahasa"),
         h("div", { class: "grid2" },
@@ -236,7 +241,7 @@ export function ProfileView(app) {
 export function PrivacyView() {
   const Q = (title, ...p) => h("div", { class: "card" }, h("h2", { class: "h3" }, title), p.map((x) => (typeof x === "string" ? h("p", {}, x) : x)));
   return { el: h("section", { class: "view privacy" },
-    h("header", { class: "view-head" }, h("h1", {}, "Pemberitahuan privasi")),
+    h("header", { class: "view-head" }, headArt("privacy"), h("h1", {}, "Pemberitahuan privasi")),
     Q("Ringkasnya", "Foto dan video dari kamera diproses di perangkat Anda oleh model yang dimuat di peramban. Gambar tidak dikirim ke server dan tidak disimpan secara default."),
     Q("Data apa yang diproses", h("ul", {}, [
       "Gambar kamera atau foto yang Anda pilih: hanya di memori perangkat selama analisis, lalu dibuang.",

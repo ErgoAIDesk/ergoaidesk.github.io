@@ -1,4 +1,4 @@
-# Menerbitkan folder web/ ke GitHub Pages: https://ergoaidesk.github.io/ergoaidesk/
+# Menerbitkan folder web/ ke GitHub Pages: https://ergoaidesk.github.io/
 # Prasyarat (dilakukan pemilik repo sekali saja): Settings > Pages > Build and deployment > Source = "GitHub Actions".
 name: Terbitkan web ke GitHub Pages
 on:

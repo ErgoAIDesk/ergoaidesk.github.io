@@ -2,7 +2,7 @@
 // VERSION diganti otomatis dengan hash commit saat diterbitkan ke GitHub Pages (lihat .github/workflows/pages.yml),
 // sehingga setiap pembaruan membuat service worker baru yang menggantikan cache lama.
 const VERSION = "ergo-dev";
-const SHELL = ["./", "index.html", "css/app.css", "manifest.webmanifest", "icons/icon.svg", "js/main.js", "js/auth.js", "js/auth-local.js", "js/config.js", "js/ui/auth-view.js", "js/i18n/index.js", "js/i18n/en.js", "js/i18n/en-phrases.js", "js/i18n/switch.js", "js/ui/fx.js", "fonts/plus-jakarta-sans-latin-wght-normal.woff2", "fonts/bricolage-grotesque-latin-wght-normal.woff2"];
+const SHELL = ["./", "index.html", "css/app.css", "manifest.webmanifest", "icons/icon.svg", "js/main.js", "js/auth.js", "js/auth-local.js", "js/config.js", "js/ui/auth-view.js", "js/i18n/index.js", "js/i18n/en.js", "js/i18n/en-phrases.js", "js/i18n/switch.js", "js/ui/fx.js", "js/ui/art.js", "js/i18n/en-extra.js", "fonts/plus-jakarta-sans-latin-wght-normal.woff2", "fonts/bricolage-grotesque-latin-wght-normal.woff2"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

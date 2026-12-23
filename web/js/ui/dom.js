@@ -132,3 +132,9 @@ export function modal({ title, body, actions = [], onClose, wide = false }) {
 export const fmtDate = (iso) => {
   try { return new Date(iso).toLocaleString(getLang() === "en" ? "en-GB" : "id-ID", { dateStyle: "medium", timeStyle: "short" }); } catch { return iso; }
 };
+
+// replaceChildren()/append() bawaan menulis nilai kosong sebagai teks "null": saring dulu.
+if (typeof Element !== "undefined" && !Element.prototype._noNull) {
+  for (const m of ["replaceChildren", "append"]) { const o = Element.prototype[m]; Element.prototype[m] = function (...k) { return o.apply(this, k.filter((x) => x != null && x !== false)); }; }
+  Element.prototype._noNull = true;
+}
