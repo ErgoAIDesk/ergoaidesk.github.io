@@ -549,7 +549,6 @@ body.scrolled .topbar::before{box-shadow:0 22px 44px -18px rgba(10,60,170,.55)}
   .nav,body.nav-hide .nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;height:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:.3rem .35rem;border-radius:26px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 18px 40px -14px rgba(10,60,170,.55);z-index:45}
   body.nav-hide .nav{transform:translateY(140%)}
   :root[data-theme] .nav-item{flex-direction:column;gap:2px;padding:.35rem .1rem;min-height:54px;font-size:.72rem;justify-content:center} :root[data-theme] .nav-item.active::before{display:none}
-  .nav-item[data-href="#/analisis"] svg{box-sizing:content-box;padding:14px;margin-top:-30px;border-radius:50%;background:#1565ff;color:#fff!important;box-shadow:0 0 0 6px var(--card),0 14px 22px -6px rgba(21,101,255,.8);transform:none!important}
   .langsw{margin-left:auto} #to-top{bottom:112px}
 }
 @media (max-width:520px){.topbar,body.scrolled .topbar{padding:.4rem .5rem}.topbar .brand svg.logo{width:40px;height:40px}.brand-text strong{font-size:1rem}.topbar .acct-chip.guest{display:none}.topbar .btn.ghost.sm{min-height:36px}}

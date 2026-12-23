@@ -25,7 +25,7 @@ function renderLangSwitch() {
   langEl.setAttribute("role", "group"); setAttr(langEl, "aria-label", "Pilih bahasa");
 }
 
-const NAV = [["#/", "nav.home", "home"], ["#/riwayat", "nav.history", "history"], ["#/analisis", "nav.analysis", "camera"], ["#/edukasi", "nav.education", "book"], ["#/profil", "nav.profile", "user"]];
+const NAV = [["#/", "nav.home", "home"], ["#/analisis", "nav.analysis", "camera"], ["#/riwayat", "nav.history", "history"], ["#/edukasi", "nav.education", "book"], ["#/profil", "nav.profile", "user"]];
 
 export const app = {
   navigate: (hash) => { if (location.hash === hash) route(); else location.hash = hash; },
