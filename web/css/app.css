@@ -615,3 +615,11 @@ body.scrolled .topbar::before{box-shadow:0 22px 44px -18px rgba(10,60,170,.55)}
 
 @media print{.fx .fx-rev,.fx-rev{opacity:1!important;transform:none!important}.head-art,#to-top,#scroll-progress{display:none!important}.view-head{background:none;border:0;padding:0;min-height:0}}
 @media print{*{transition:none!important;animation:none!important}}
+
+/* pengaturan cepat (bahasa + mode) dipindah dari header */
+.quick{position:fixed;left:16px;bottom:24px;z-index:44} .quick-btn{width:50px;height:50px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--brand);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;transition:transform .3s var(--spring)} .quick-btn:hover{transform:translateY(-3px) rotate(-6deg)} .quick-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.quick-panel{position:absolute;left:0;bottom:62px;min-width:230px;padding:.8rem 1rem;border-radius:22px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 24px 48px -18px rgba(10,50,150,.5);animation:quickIn .3s var(--spring)} .quick-panel[hidden]{display:none} @keyframes quickIn{from{opacity:0;transform:translateY(10px) scale(.94)}}
+.quick-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-weight:700;font-size:.92rem;min-height:52px} .quick-row+.quick-row{border-top:1px solid var(--line)} .quick .langsw,.quick .themebtn{margin:0} .quick .lang-btn{min-height:36px;min-width:42px} .quick .themebtn{width:44px;height:44px}
+.topbar .acct{margin-left:0} body[data-gate="1"] .topbar{width:max-content;max-width:calc(100% - 24px);padding-right:1.3rem!important} .topbar .acct-chip.guest,.topbar .acct .out{display:none}
+@media (max-width:959px){.quick{bottom:112px;transition:transform .3s} body.nav-hide .quick{transform:translateY(200px)} body[data-gate="1"] .quick{bottom:20px} .topbar .acct{margin-left:auto}}
+@media print{.quick{display:none!important}}

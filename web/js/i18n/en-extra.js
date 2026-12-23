@@ -1,5 +1,16 @@
 // Tambahan terjemahan tulisan tangan (elemen statis di index.html, pemilih bahasa, label berbentuk "Label: —").
 export const EXTRA_PAIRS = [
+  ["Tekukan pergelangan tangan dan telapak kaki", "Wrist bend and foot"], ["tidak dinilai: YOLO26 Pose tidak membaca titik jari dan tumit", "not assessed: YOLO26 Pose does not read finger or heel points"],
+  ["titik tubuh dibaca (YOLO26 Pose)", "body points read (YOLO26 Pose)"],
+  ["Model YOLO26 Pose", "YOLO26 Pose model"],
+  ["Nano: cepat, untuk kamera (6 MB)", "Nano: fast, for the camera (6 MB)"],
+  ["Small: lebih teliti, untuk foto (21 MB)", "Small: more precise, for photos (21 MB)"],
+  ["Lisensi dan sumber model", "Model license and source"],
+  ["Ergo AI Desk 0.1.0 · ambang {} ({}). Pose: Ultralytics YOLO26 Pose (AGPL-3.0), berjalan di peramban Anda.", "Ergo AI Desk 0.1.0 · thresholds {} ({}). Pose: Ultralytics YOLO26 Pose (AGPL-3.0), running in your browser."],
+  ["Tidak dinilai: YOLO26 Pose membaca 17 titik dan tidak menyediakan titik tumit serta ujung kaki. Catat penyangga kaki secara manual.", "Not assessed: YOLO26 Pose reads 17 points and has no heel or toe points. Record foot support manually."],
+  ["Bahasa", "Language"],
+  ["Mode tampilan", "Display mode"],
+  ["Bahasa dan mode tampilan", "Language and display mode"],
   ["Mendekat ke layar", "Leaning into the screen"],
   ["Punggung melengkung dan kepala maju. Kerangka berwarna jingga menandai posisi yang perlu diperhatikan.", "The back rounds and the head moves forward. An orange skeleton marks a position that needs attention."],
   ["Atur meja dan layar", "Adjust the desk and screen"],

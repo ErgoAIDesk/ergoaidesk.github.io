@@ -7,7 +7,7 @@ import { THRESHOLDS } from "./thresholds.js";
 const PARTS = [
   { id: "head", label: "Kepala dan leher", sided: false,
     // tampak samping: hidung dan telinga sisi dekat; tampak atas: hidung dan kedua telinga
-    pts: (_s, near, view) => (view === "superior" ? [LM.nose, LM.ear.left, LM.ear.right] : [LM.nose, LM.ear[near]]),
+    pts: (_s, near, view) => (view === "superior" ? [LM.ear.left, LM.ear.right] : [LM.nose, LM.ear[near]]),
     hide: "Wajah/telinga tertutup rambut, topi, masker, atau kepala menunduk/terlalu dekat kamera.",
     affects: { lateral: ["neck"], superior: ["neck_rot", "head_shift"] } },
   { id: "shoulder", label: "Bahu", sided: true, pts: (s) => [LM.shoulder[s]],
@@ -45,8 +45,8 @@ function inspect(frame, idxs, T) {
   const rank = { ok: 0, partial: 1, none: 2 };
   for (const i of idxs) {
     const l = frame.landmarks[i];
-    let state = "none", why = "absent", vis = 0;
-    if (l) {
+    let state = "none", why = l?.unsupported ? "model" : "absent", vis = 0;
+    if (l && !l.unsupported) {
       const v = l.visibility ?? 0;
       const out = l.x < 0 || l.x > 1 || l.y < 0 || l.y > 1;
       const edge = l.x < 0.02 || l.x > 0.98 || l.y < 0.02 || l.y > 0.98;
@@ -65,6 +65,7 @@ const pct = (v) => `${Math.round(v * 100)}%`;
 
 function reasonOf(part, w) {
   if (w.why === "out") return "Berada di luar atau terpotong tepi bingkai. Mundurkan kamera atau geser posisi agar bagian ini masuk bingkai.";
+  if (w.why === "model") return "Tidak dinilai: YOLO26 Pose membaca 17 titik dan tidak menyediakan titik tumit serta ujung kaki. Catat penyangga kaki secara manual.";
   if (w.why === "hidden" || w.why === "absent") return `Tidak terdeteksi jelas (keyakinan ${pct(w.vis)}). Kemungkinan tertutup atau pencahayaan kurang: ${part.hide}`;
   if (w.why === "mid") return `Terdeteksi dengan keyakinan sedang (${pct(w.vis)}); nilai yang bergantung padanya paling tinggi berstatus perkiraan.`;
   return "";

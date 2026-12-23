@@ -84,9 +84,9 @@ function assessSuperior(frame, meta, items, blockers, T) {
     if (!l) return 0;
     return l.x >= 0 && l.x <= 1 && l.y >= 0 && l.y <= 1 ? l.visibility ?? 0 : 0;
   };
-  const core = [["kepala (hidung)", [LM.nose]], ["bahu kiri", [LM.shoulder.left]], ["bahu kanan", [LM.shoulder.right]]];
+  const core = [["kepala", null], ["bahu kiri", [LM.shoulder.left]], ["bahu kanan", [LM.shoulder.right]]];
   const rec = [["kedua telinga", [LM.ear.left, LM.ear.right]], ["kedua siku", [LM.elbow.left, LM.elbow.right]], ["kedua pergelangan tangan", [LM.wrist.left, LM.wrist.right]]];
-  const missingCore = core.filter(([, ids]) => ids.some((i) => vis(i) < C.coreVisible)).map(([n]) => n);
+  const missingCore = core.filter(([, ids]) => (ids ? ids.some((i) => vis(i) < C.coreVisible) : Math.max(vis(LM.nose), vis(LM.ear.left), vis(LM.ear.right)) < C.estimated)).map(([n]) => n);
   const missingRec = rec.filter(([, ids]) => ids.some((i) => vis(i) < C.estimated)).map(([n]) => n);
   if (missingCore.length) {
     items.push({ id: "body", state: STATE.buruk, text: `Belum terlihat: ${missingCore.join(", ")}. Geser kamera agar kepala dan kedua bahu masuk bingkai.` });

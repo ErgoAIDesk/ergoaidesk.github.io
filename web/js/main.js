@@ -93,7 +93,7 @@ function renderAccount() {
   guestEl.replaceChildren(); guestEl.hidden = true;
   if (a.kind === "user") {
     acctEl.append(h("a", { class: "acct-chip", href: "#/profil", title: `Masuk sebagai ${a.email}` }, icon("user", 16), h("span", {}, a.email)),
-      h("button", { class: "btn ghost sm", type: "button", onclick: () => { logout(); } }, t("btn.logout")));
+      h("button", { class: "btn ghost sm out", type: "button", onclick: () => { logout(); } }, t("btn.logout")));
   } else if (a.kind === "guest") {
     acctEl.append(h("span", { class: "acct-chip guest" }, icon("user", 16), h("span", {}, "Tamu")),
       h("button", { class: "btn ghost sm", type: "button", onclick: () => { showGate(location.hash); } }, t("btn.login")));
@@ -167,6 +167,14 @@ renderLangSwitch();
 setAttr(document.querySelector(".brand"), "aria-label", "Ergo AI Desk, ke beranda");
 initFx();
 document.getElementById("themebtn").addEventListener("click", toggleTheme);
+{ // tombol pengaturan cepat: bahasa dan mode tampilan
+  const b = document.getElementById("quickbtn"), p = document.getElementById("quickpanel"), box = document.getElementById("quick");
+  const set = (on) => { p.hidden = !on; b.setAttribute("aria-expanded", String(on)); };
+  setAttr(b, "aria-label", "Bahasa dan mode tampilan"); setAttr(b, "title", "Bahasa dan mode tampilan");
+  b.addEventListener("click", () => set(p.hidden));
+  document.addEventListener("click", (e) => { if (!p.hidden && !e.composedPath().includes(box)) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !p.hidden) { set(false); b.focus(); } });
+}
 sysDark().addEventListener?.("change", () => { if (getSettings().theme === "system") applyTheme(); });
 addEventListener("keydown", (e) => { if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "d" || e.key === "D" || e.code === "KeyD")) { e.preventDefault(); toggleTheme(); } });
 renderShell();

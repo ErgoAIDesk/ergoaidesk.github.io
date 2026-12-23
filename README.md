@@ -1,6 +1,6 @@
 # Ergo AI Desk
 
-Skrining awal ergonomi workstation untuk pengguna komputer. Kamera dari samping atau foto unggahan → titik tubuh (MediaPipe BlazePose, berjalan **di perangkat**) →
+Skrining awal ergonomi workstation untuk pengguna komputer. Kamera dari samping atau foto unggahan → titik tubuh (Ultralytics YOLO26 Pose, berjalan **di perangkat**) →
 kerangka dinamis yang mengikuti gerakan + sudut siku, pinggul, lutut, leher, batang tubuh, dsb. → status berbasis rentang yang dapat dikonfigurasi, dengan alasan dan tingkat keyakinan.
 Ini alat edukasi/skrining, **bukan** alat diagnosis dan tidak menggantikan penilaian ergonom/K3.
 
@@ -52,7 +52,7 @@ cd backend && python3 -m pytest -q   # 16 uji API
 
 ## Struktur
 ```
-web/        PWA tanpa build (ES modules); analysis/ = logika, pose/ = penyedia model, ui/ = tampilan; vendor/ = model MediaPipe lokal
+web/        PWA tanpa build (ES modules); analysis/ = logika, pose/ = penyedia model, ui/ = tampilan; vendor/ = model YOLO26 Pose dan ONNX Runtime Web lokal
 backend/    FastAPI + SQLAlchemy (app/, tests/)
 mobile/     pembungkus Capacitor (APK/IPA)
 db/         skema PostgreSQL
@@ -68,4 +68,4 @@ docs/       PRODUK, ARSITEKTUR, API, PRIVASI, VALIDASI, MOBILE, AKUN, BAHASA (ID
 Jarak monitor dan kontak punggung tidak pernah disimpulkan dari gambar; nilai yang tak terdeteksi tidak diisi; leher/pergelangan/kaki dibatasi "perkiraan";
 tidak ada label mutlak aman/tidak aman; foto tidak disimpan/dikirim/dipakai melatih; data demo selalu berlabel; tanpa rahasia di front-end.
 
-Lisensi model: MediaPipe (Apache-2.0). Tentukan lisensi proyek sendiri sebelum distribusi.
+**Lisensi model:** YOLO26 Pose dari Ultralytics berlisensi **AGPL-3.0** (teks lengkap di `web/vendor/yolo26-pose/`). Aplikasi yang menyertakannya, termasuk yang diakses lewat web, wajib membuka kode sumbernya dengan lisensi yang kompatibel; untuk produk tertutup/komersial diperlukan lisensi Enterprise Ultralytics. ONNX Runtime Web: MIT. Tentukan lisensi proyek sebelum distribusi resmi.

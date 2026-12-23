@@ -48,7 +48,7 @@ export function classifyView(frame) {
 }
 
 /** Analisis satu foto pada tampak tertentu. Mengembalikan hasil lengkap + info kualitas. */
-export function analyzeFrame({ frame, view, manual = {}, brightness = 120, line = null, manualRoll = null, attitude = null, provider, complexity = 1, source = "upload", id, now = new Date(), name = null }) {
+export function analyzeFrame({ frame, view, manual = {}, brightness = 120, line = null, manualRoll = null, attitude = null, provider, complexity = "n", source = "upload", id, now = new Date(), name = null }) {
   const f = view === "superior" ? normalizeSuperiorSides(frame) : frame;
   const calibration = calibrationSummary({ line, manualRoll, attitude, view });
   const roll = calibration.method === "penanda" ? calibration.rollDeg : 0;

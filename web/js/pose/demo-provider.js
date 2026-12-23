@@ -17,7 +17,7 @@ export class DemoPoseProvider {
     const height = source?.videoHeight || source?.naturalHeight || source?.height || 480;
     const t = isStatic ? 0 : (performance.now() - this.t0) / 1000;
     const W = width, H = height;
-    const L = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0 }));
+    const L = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0, unsupported: true }));   // seperti YOLO: titik di luar 17 COCO tidak tersedia
     const set = (i, px, py, v = 0.97) => { L[i] = { x: px / W, y: py / H, z: 0, visibility: v }; };
     const s = H / 480;
     if (view === "superior") return this._superior(L, set, W, H, s, t, width, height);
@@ -37,10 +37,9 @@ export class DemoPoseProvider {
     set(0, ear.x + 26 * s, ear.y + 8 * s);
     set(7, ear.x, ear.y); set(8, ear.x - 6 * s, ear.y, 0.3);
     set(11, sh.x, sh.y); set(12, sh.x - 10 * s, sh.y, 0.45);
-    set(13, el.x, el.y); set(15, wr.x, wr.y); set(19, wr.x + 24 * s, wr.y + 4 * s, 0.8);
+    set(13, el.x, el.y); set(15, wr.x, wr.y);
     set(23, hip.x, hip.y); set(24, hip.x - 10 * s, hip.y, 0.45);
     set(25, kn.x, kn.y); set(27, an.x, an.y);
-    set(29, an.x - 8 * s, an.y + 18 * s, 0.8); set(31, an.x + 50 * s, an.y + 22 * s, 0.8);
     return { landmarks: L, width, height };
   }
 
@@ -63,7 +62,6 @@ export class DemoPoseProvider {
     set(11, lS.x, lS.y); set(12, rS.x, rS.y);
     set(13, lE.x, lE.y); set(14, rE.x, rE.y);
     set(15, wr(lE).x, wr(lE).y, 0.9); set(16, wr(rE).x, wr(rE).y, 0.9);
-    set(19, wr(lE).x - n.x * 18 * s, wr(lE).y - n.y * 18 * s, 0.7); set(20, wr(rE).x - n.x * 18 * s, wr(rE).y - n.y * 18 * s, 0.7);
     set(23, lS.x + n.x * 70 * s, lS.y + n.y * 70 * s, 0.3); set(24, rS.x + n.x * 70 * s, rS.y + n.y * 70 * s, 0.3);
     return { landmarks: L, width, height };
   }

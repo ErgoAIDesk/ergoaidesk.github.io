@@ -69,3 +69,9 @@ Rujukan lain yang hanya terbaca dari cuplikan hasil pencarian web dan **belum di
 4. **Luaran:** MAE dan bias (Bland-Altman) per sudut, ICC antar-penilai dan uji-ulang, persentase frame/sesi "tidak dapat dinilai", dan akurasi status sesuai/perlu diperhatikan terhadap penilaian ergonom.
 5. **Ambang:** panel ergonom/K3 meninjau `web/js/analysis/thresholds.js`; catat versi dan tanggal tinjauan pada `reviewStatus`.
 6. **Etik:** persetujuan etik dan informed consent; data foto peserta tidak digunakan untuk melatih model tanpa persetujuan terpisah.
+
+## Pergantian ke YOLO26 Pose (Desember 2026)
+- Rujukan di atas menilai model lain (termasuk BlazePose/MediaPipe) dan **tidak** membuktikan akurasi YOLO26 Pose di aplikasi ini.
+- Yang sudah diperiksa: keluaran di peramban cocok dengan pustaka Ultralytics di Python pada dua foto tampak atas (selisih 1-2 piksel, kecuali titik di tepi foto); pelacakan pada video buatan (orang bergerak di seluruh gambar, orang lain diam di latar) tidak pernah berpindah orang.
+- Belum diperiksa: foto samping orang duduk sungguhan, ponsel nyata, WebGPU pada GPU nyata, dan kesesuaian ambang keyakinan (dibuat untuk model lama) dengan skor YOLO.
+- Tekukan pergelangan tangan dan kemiringan telapak kaki tidak lagi dinilai karena titiknya tidak ada pada YOLO.

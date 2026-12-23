@@ -5,7 +5,7 @@ Peramban / WebView (Capacitor)                          Server (opsional)
 ┌───────────────────────────────────────────┐           ┌──────────────────────────┐
 │ UI (vanilla ES modules, tanpa build)      │           │ FastAPI  /api/v1         │
 │  ├ analysis-view  kamera / unggah         │  hasil    │  auth (scrypt + JWT)     │
-│  ├ PoseProvider ──► MediaPipe BlazePose   │  angka    │  sessions (CRUD, PDF)    │
+│  ├ PoseProvider ──► YOLO26 Pose (ONNX)    │  angka    │  sessions (CRUD, PDF)    │
 │  │      (wasm + tflite lokal, WebGL)      │ ───────►  │ SQLAlchemy → PostgreSQL  │
 │  ├ analysis/  geometri, ergonomi, kualitas│  (tanpa   │ (SQLite untuk dev/tes)   │
 │  ├ skeleton.js  render kerangka dinamis   │   foto)   │ serve ../web (opsional)  │
@@ -22,9 +22,9 @@ Peramban / WebView (Capacitor)                          Server (opsional)
 Menambah tampak baru: tambahkan metrik + urutan di `thresholds.js`, cabang pengukuran, aturan `viewStateOf`, `APPLIES`/`SUPERIOR_SKIP` setara di `coverage.js`, dan gambar di `skeleton.js`.
 
 ## Modul pose yang dapat diganti
-`web/js/pose/mediapipe-provider.js` mendefinisikan antarmuka:
+`web/js/pose/yolo-provider.js` mendefinisikan antarmuka:
 `name, version, isSimulated, init(), detect(source,{isStatic}) → {landmarks[33], width, height} | null, setComplexity(), reset(), dispose()`.
-Titik memakai indeks BlazePose 33 titik dan koordinat ternormalisasi (`landmarks.js`). Untuk mengganti model (mis. MediaPipe Tasks `PoseLandmarker`,
+YOLO26 Pose menghasilkan 17 titik COCO yang dipetakan ke 33 indeks internal; titik jari, tumit, dan ujung kaki ditandai `unsupported` dan tidak dinilai. Titik memakai indeks internal 33 titik dan koordinat ternormalisasi (`landmarks.js`). Untuk mengganti model (mis. MediaPipe Tasks `PoseLandmarker`,
 MoveNet, atau model server): buat kelas provider baru yang memetakan keluarannya ke format itu, lalu ganti satu baris di `analysis-view.js`
 (`getProvider`). UI, penilaian, dan backend tidak berubah. `demo-provider.js` adalah contoh provider paling kecil.
 Model yang dibundel: pose-js 0.5.1675469404 (Apache-2.0) dengan `pose_landmark_lite` dan `full`.
@@ -50,3 +50,9 @@ Nilai tidak terdeteksi tidak pernah diisi (`value: null`).
 - Semua teks dinamis di UI dibuat lewat DOM (`textContent`), bukan `innerHTML`; teks PDF di-escape.
 - Token disimpan di localStorage (risiko bila ada XSS; CSP dan DOM-aman mengurangi). Alternatif: cookie HttpOnly + CSRF bila diperlukan.
 - Risiko yang diketahui: rate limit tidak terdistribusi; tidak ada verifikasi email, reset kata sandi, atau MFA; tidak ada audit log. Tambahkan sebelum produksi.
+
+## YOLO26 Pose dan pelacakan real-time
+- `yolo-worker.js` menjalankan model di worker (WebAssembly). GPU (WebGPU) dicoba di latar dan hanya dipakai bila angkanya sama dengan CPU dan lebih cepat; bila gagal, tetap CPU.
+- Kamera: `YoloPoseProvider._follow()` mengunci satu orang (terbesar pada awalnya), memotong area di sekitarnya, dan mengikutinya. Gambar penuh diperiksa ulang tiap 15 bingkai atau saat orangnya hilang; setelah 1,5 detik hilang, orang dipilih ulang.
+- Ukuran masukan turun otomatis 640 → 512 → 416 → 320 bila perangkat lambat. Bila deteksi > 70 ms, layar menampilkan bingkai yang dianalisis agar kerangka tidak tertinggal.
+- Ganti berkas model: perbarui `MODEL_CACHE` di `sw.js`.

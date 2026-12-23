@@ -1,5 +1,5 @@
-// Indeks 33 titik BlazePose (MediaPipe Pose). Antarmuka PoseProvider lain harus memetakan ke indeks ini
-// atau menyediakan peta sendiri melalui provider.landmarkMap.
+// Indeks 33 titik internal. YOLO26 Pose mengisi 17 di antaranya (lihat COCO_TO_LM di yolo-provider.js);
+// sisanya (jari, tumit, ujung kaki) hanya ada pada hasil lama yang dibuat dengan BlazePose.
 export const LM = {
   nose: 0,
   ear: { left: 7, right: 8 },

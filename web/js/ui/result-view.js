@@ -122,7 +122,7 @@ export function ResultView(app, idParam) {
         h("li", {}, "Jarak ke monitor dan kontak punggung–sandaran tidak diukur dari gambar kecuali Anda mengisinya sendiri."),
         h("li", {}, "Rentang awal berasal dari panduan umum dan nilai awal yang belum ditinjau ahli; bukan batas aman/tidak aman.")),
       h("dl", { class: "meta" },
-        h("dt", {}, "Model"), h("dd", {}, `${res.model.name} · ${res.model.version} · kompleksitas ${res.model.complexity}`),
+        h("dt", {}, "Model"), h("dd", {}, `${res.model.name} · ${res.model.version}`),
         h("dt", {}, "Versi ambang"), h("dd", {}, `${res.thresholdsVersion} (${res.thresholdsReview ?? THRESHOLDS.reviewStatus})`),
         h("dt", {}, "Tanggal analisis"), h("dd", {}, fmtDate(res.createdAt))),
       h("details", {}, h("summary", {}, "Dasar rentang awal"), h("ul", { class: "small" }, Object.entries(THRESHOLDS.metrics).filter(([id, m]) => (m.view ?? "lateral") === view || id === "distance").map(([, m]) => h("li", {}, h("strong", {}, `${m.label} ${fmtRange(m.ok, m.unit)}: `), m.basis, " ", m.verified === true ? "(angka tertulis di sumber)" : m.verified === "sebagian" ? "(sebagian dari sumber)" : "(belum diverifikasi)")),

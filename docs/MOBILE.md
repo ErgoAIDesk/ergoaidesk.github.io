@@ -47,5 +47,5 @@ dan tambahkan origin aplikasi (`https://localhost` untuk Android, `capacitor://l
 Fitur analisis tidak butuh server sama sekali. Login wajib (atau mode tamu) juga bekerja tanpa server memakai akun di perangkat; lihat `docs/AKUN.md`.
 
 ## Alternatif jika performa kurang
-Model berjalan di WebView. Bila FPS tidak memadai pada ponsel kelas bawah, pertimbangkan MediaPipe Tasks native (Android/iOS) di balik antarmuka
+Model berjalan di WebView. Bila FPS tidak memadai pada ponsel kelas bawah, pertimbangkan runtime native (mis. LiteRT/NCNN) di balik antarmuka
 `PoseProvider` yang sama (lihat `ARSITEKTUR.md`).

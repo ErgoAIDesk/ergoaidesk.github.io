@@ -82,12 +82,12 @@ export const THRESHOLDS = {
   },
 
   // Urutan tampil
-  order: ["elbow", "hip", "knee", "trunk", "neck", "upperarm", "forearm", "wrist", "thigh", "shin", "foot",
+  order: ["elbow", "hip", "knee", "trunk", "neck", "upperarm", "forearm", "thigh", "shin",
           "back_contact", "distance", "monitor_height", "foot_support"],
 
   // Urutan per tampak. Aspek isian pengguna berlaku pada kedua tampak.
   orders: {
-    lateral: ["elbow", "hip", "knee", "trunk", "neck", "upperarm", "forearm", "wrist", "thigh", "shin", "foot",
+    lateral: ["elbow", "hip", "knee", "trunk", "neck", "upperarm", "forearm", "thigh", "shin",
               "back_contact", "distance", "monitor_height", "foot_support"],
     superior: ["sh_rot", "neck_rot", "upperarm_flare", "asym_flare", "asym_elbow", "asym_wrist", "head_shift", "back_contact", "distance", "monitor_height", "foot_support"]
   },

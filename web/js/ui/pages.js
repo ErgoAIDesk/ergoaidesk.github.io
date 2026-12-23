@@ -23,12 +23,12 @@ export function HomeView() {
   const analyzed = [
     ["Sudut siku, pinggul, lutut", "dari titik tubuh, perkiraan 2D"],
     ["Kemiringan badan, posisi kepala, lengan atas", "perkiraan dari tampak samping"],
-    ["Pergelangan tangan dan telapak kaki", "perkiraan, deteksi tangan/kaki kurang andal"],
+    ["Tekukan pergelangan tangan dan telapak kaki", "tidak dinilai: YOLO26 Pose tidak membaca titik jari dan tumit"],
     ["Jarak monitor, tinggi layar, kontak punggung", "tidak diukur dari gambar; diisi pengguna"]
   ];
   const hero3d = Hero3D(), story = PostureStory(), brk = BreakTimer();
   const ticker = ["Real-time dari kamera", "Unggah banyak foto sekaligus", "Tampak samping dan atas", "Asimetri kiri–kanan", "Kalibrasi sudut kamera", "Diproses di perangkat", "Bahasa Indonesia dan English"];
-  const kpis = [[33, "titik tubuh dibaca (BlazePose)"], [0, "foto atau video yang disimpan"], [2, "bahasa: Indonesia dan English"]];
+  const kpis = [[17, "titik tubuh dibaca (YOLO26 Pose)"], [0, "foto atau video yang disimpan"], [2, "bahasa: Indonesia dan English"]];
   const faqs = [
     ["Apakah foto atau video saya dikirim ke server?", "Tidak. Pembacaan titik tubuh berjalan di perangkat Anda. Foto dan video tidak pernah disimpan; yang tersimpan hanya angka hasil, dan hanya bila Anda menekan simpan."],
     ["Seberapa akurat hasilnya?", "Ini skrining awal dari gambar 2D, bukan pengukuran klinis. Akurasi pada orang duduk sungguhan belum divalidasi, jadi hasil berstatus perkiraan dan selalu disertai tingkat keyakinan."],
@@ -187,7 +187,7 @@ export function ProfileView(app) {
         h("div", { class: "grid2" },
           sel("Bahasa", LANGS, s.lang, (v) => { changeLang(v); }),
           sel("Tema", [["system", "Ikuti perangkat"], ["light", "Terang"], ["dark", "Gelap"]], s.theme, (v) => { setSettings({ theme: v }); app.applyTheme(); render(); }),
-          sel("Ketelitian model", [["0", "Ringan (lebih cepat)"], ["1", "Standar (lebih akurat)"]], String(s.complexity), (v) => { setSettings({ complexity: Number(v) }); render(); }))),
+          sel("Model YOLO26 Pose", [["n", "Nano: cepat, untuk kamera (6 MB)"], ["s", "Small: lebih teliti, untuk foto (21 MB)"]], s.yolo, (v) => { setSettings({ yolo: v }); render(); }))),
       h("div", { class: "card" }, h("h2", { class: "h3" }, "Pengaturan data"),
         toggle("Simpan hasil di perangkat ini", isGuest() ? "Mode tamu: hasil selalu sementara." : "Hanya angka hasil dan titik kerangka. Tanpa foto/video.", isGuest() ? false : s.saveLocal, (v) => { setSettings({ saveLocal: v }); render(); }, isGuest()),
         toggle("Sinkronkan hasil ke akun saya", loggedIn ? "Hanya angka hasil. Bisa dihapus kapan saja." : "Masuk ke akun untuk memakai opsi ini.", s.saveCloud && loggedIn, (v) => { if (!getToken()) return toast("Masuk ke akun terlebih dahulu.", "warn"); setSettings({ saveCloud: v }); render(); }, !loggedIn),
@@ -197,7 +197,7 @@ export function ProfileView(app) {
           h("a", { class: "btn ghost", href: "#/privasi" }, "Kebijakan privasi & penghapusan data"))),
       h("details", { class: "card" }, h("summary", {}, "Lanjutan: alamat server"), h("label", { class: "field" }, h("span", {}, "Alamat API (kosong = server yang sama)"),
         h("input", { type: "url", value: s.apiBase, placeholder: "https://api.contoh.id", onchange: (e) => { setSettings({ apiBase: e.target.value.trim() }); toast("Alamat server disimpan."); } }))),
-      h("div", { class: "card" }, h("h2", { class: "h3" }, "Tentang"), h("p", { class: "small" }, `Ergo AI Desk 0.1.0 · ambang ${THRESHOLDS.version} (${THRESHOLDS.reviewStatus}). Pose: MediaPipe BlazePose, berjalan di peramban Anda.`))
+      h("div", { class: "card" }, h("h2", { class: "h3" }, "Tentang"), h("p", { class: "small" }, `Ergo AI Desk 0.1.0 · ambang ${THRESHOLDS.version} (${THRESHOLDS.reviewStatus}). Pose: Ultralytics YOLO26 Pose (AGPL-3.0), berjalan di peramban Anda.`), h("p", { class: "small" }, h("a", { href: "vendor/yolo26-pose/README.txt", target: "_blank" }, "Lisensi dan sumber model")))
     );
   };
 

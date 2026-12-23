@@ -85,10 +85,8 @@ test("keyakinan sedang -> 'perkiraan'", () => {
 
 test("metrik tangan/kepala/kaki dibatasi paling tinggi 'perkiraan'", () => {
   const ev = evaluate(measure(seated()));
-  for (const id of ["wrist", "neck", "foot"]) {
-    const r = ev.find((x) => x.id === id);
-    assert.notEqual(r.basis, "terdeteksi", id);
-  }
+  assert.notEqual(ev.find((x) => x.id === "neck").basis, "terdeteksi");
+  for (const id of ["wrist", "foot"]) assert.equal(ev.find((x) => x.id === id), undefined, id);   // YOLO tidak punya titik jari/tumit/ujung kaki
 });
 
 test("tampak depan (bahu lebar) -> sudut 2D tidak dapat dinilai", () => {

@@ -3,7 +3,7 @@ import { Figure, headArt } from "./art.js";
 import { h, icon, toast } from "./dom.js";
 import { t } from "../i18n/index.js";
 import { getSettings, uid } from "../store.js";
-import { MediaPipePoseProvider } from "../pose/mediapipe-provider.js";
+import { YoloPoseProvider } from "../pose/yolo-provider.js";
 import { DemoPoseProvider } from "../pose/demo-provider.js";
 import { LandmarkSmoother } from "../pose/one-euro.js";
 import { normalizeSuperiorSides } from "../pose/sides.js";
@@ -27,11 +27,11 @@ async function getProvider(kind, onStatus) {
   if (kind === "demo") { providers.demo ??= new DemoPoseProvider(); return providers.demo; }
   if (!providers.mp) {
     onStatus?.("Memuat model pose… (pertama kali dapat memakan beberapa detik)");
-    const p = new MediaPipePoseProvider({ complexity: getSettings().complexity });
+    const p = new YoloPoseProvider({ model: getSettings().yolo });
     await p.init();
     providers.mp = p;
-  }
-  providers.mp.setComplexity(getSettings().complexity);
+  } else if (providers.mp.loaded !== getSettings().yolo) onStatus?.("Memuat model pose… (pertama kali dapat memakan beberapa detik)");
+  providers.mp.setModel(getSettings().yolo); await providers.mp.init();
   return providers.mp;
 }
 
@@ -72,7 +72,7 @@ export function AnalysisView(app) {
   let providerKind = "mp";
   let provider = null, stream = null, raf = 0, busy = false, running = false;
   let facingMode = "user", showVideo = true, source = "camera";
-  const smoother = new LandmarkSmoother({ minCutoff: 1.4, beta: 0.04 });
+  const smoother = new LandmarkSmoother({ minCutoff: 1.6, beta: 40, dCutoff: 4 })   // koordinat ternormalisasi: beta besar agar cepat mengikuti saat bergerak;
   let rawPrev = null, jitterBuf = [], brightness = null, lastBrightAt = 0;
   let lastFrame = null, lastMeasure = null, lastQuality = null, lastMetrics = [], lastPanelAt = 0, lastCoverage = null;
   let capture = null;               // { start, buf, quality, frame }
@@ -264,8 +264,9 @@ export function AnalysisView(app) {
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; stage.style.aspectRatio = `${W} / ${H}`; }
     if (provider.isSimulated) brightness = 120; else sampleBrightness(drawSource, W, H);
     const bg = showVideo && !provider.isSimulated ? "video" : "dark";
+    if (!f && !isStatic && live && performance.now() - live.seen < 600) return;   // hilang sesaat: pertahankan kerangka terakhir
     if (!f) {
-      lastFrame = null; lastMeasure = null; smoother.reset(); rawPrev = null;
+      live = null; lastFrame = null; lastMeasure = null; smoother.reset(); rawPrev = null;
       lastQuality = assessQuality(null, null, { brightness, jitter: null, isStatic, view });
       lastCoverage = null;
       drawPose(ctx, W, H, null, { background: bg, video: drawSource, simulated: provider.isSimulated, view, viewLabel: VIEWS[view].label });
@@ -285,7 +286,7 @@ export function AnalysisView(app) {
       rawPrev = f.landmarks;
     }
     const jitter = jitterBuf.length >= 5 ? jitterBuf.reduce((a, b) => a + b, 0) / jitterBuf.length : null;
-    const smoothed = isStatic ? f : { ...f, landmarks: smoother.apply(f.landmarks, performance.now() / 1000) };
+    const smoothed = isStatic ? f : { ...f, landmarks: smoother.apply(f.landmarks, (f.capturedAt ?? performance.now()) / 1000) };
     lastFrame = smoothed;
     const cp = isStatic ? curPhoto() : null;
     const att = !isStatic && sensorOn && lastAtt && performance.now() - lastAttAt < 1500 ? lastAtt : null;
@@ -298,7 +299,9 @@ export function AnalysisView(app) {
       : { id: "calib", state: lastCal.state === "na" ? "na" : lastCal.state, text: lastCal.note });
     lastCoverage = buildCoverage(smoothed, lastMeasure.meta);
     const metrics = evaluate(lastMeasure, { manual });
-    drawPose(ctx, W, H, smoothed, { background: bg, video: drawSource, metrics, side: lastMeasure.meta.side ?? "left", simulated: provider.isSimulated, view, viewLabel: VIEWS[view].label, missing: missingLabels(lastCoverage) });
+    const opts = { background: bg, video: drawSource, metrics, side: lastMeasure.meta.side ?? "left", simulated: provider.isSimulated, view, viewLabel: VIEWS[view].label, missing: missingLabels(lastCoverage) };
+    if (isStatic || provider.isSimulated) { live = null; drawPose(ctx, W, H, smoothed, opts); }
+    else live = { W, H, f: smoothed, prev: live?.f ?? null, t: f.capturedAt ?? performance.now(), pt: live?.t ?? 0, seen: performance.now(), opts };   // digambar oleh paintLive()
     if (isStatic) drawMarker(W, H);
     refreshPanel();
 
@@ -307,25 +310,45 @@ export function AnalysisView(app) {
       if (ok) { capture.buf.push(lastMeasure); capture.frame = smoothed; capture.quality = lastQuality; capture.att.push(att); }
       const pct = Math.min(1, (performance.now() - capture.start) / CAPTURE_MS);
       progress.firstChild.style.width = `${Math.round(pct * 100)}%`;
-      if (pct >= 1) finishCapture();
+      if (pct >= 1 && (capture.buf.length >= MIN_FRAMES || performance.now() - capture.start > 9000)) finishCapture();
     }
+  }
+
+  // Video digambar pada setiap bingkai layar; di antara dua deteksi, kerangka diteruskan mengikuti arah geraknya agar tidak tertinggal.
+  // Pada perangkat lambat (deteksi > 70 ms) yang ditampilkan adalah bingkai yang dianalisis, sehingga kerangka selalu tepat di badan.
+  let live = null, snaps = [], snapI = 0;
+  function snapshot() {
+    const c = (snaps[snapI ^= 1] ??= document.createElement("canvas")); if (c.width !== video.videoWidth || c.height !== video.videoHeight) { c.width = video.videoWidth; c.height = video.videoHeight; }
+    c.getContext("2d").drawImage(video, 0, 0); return c;
+  }
+  function paintLive() {
+    if (!live) return;
+    if ((provider.ms ?? 999) > 70) { if (!live.done) { live.done = true; drawPose(ctx, live.W, live.H, live.f, live.opts); } return; }
+    let f = live.f; const dt = live.t - live.pt, ahead = Math.min(performance.now() - live.t, 180) * 0.75;
+    if (live.prev && dt > 0 && dt < 600) {
+      const k = Math.min(1.2, ahead / dt);
+      f = { ...f, landmarks: f.landmarks.map((l, i) => { const p = live.prev.landmarks[i], dx = l.x - p.x, dy = l.y - p.y; return l.visibility > 0.3 && p.visibility > 0.3 && Math.hypot(dx, dy) > 0.004 && Math.hypot(dx, dy) < 0.25 ? { ...l, x: l.x + dx * k, y: l.y + dy * k } : l; }) };
+    }
+    drawPose(ctx, live.W, live.H, f, { ...live.opts, video });
   }
 
   async function tick() {
     if (!running) return;
+    if (running) raf = requestAnimationFrame(tick);
+    paintLive();
     if (!busy && (provider.isSimulated || video.readyState >= 2)) {
       busy = true;
       try {
-        const f = await provider.detect(provider.isSimulated ? canvas : video, { view });
-        if (running) handleDetection(f, provider.isSimulated ? canvas : video, false);
+        const src = provider.isSimulated ? canvas : snapshot();
+        const f = await provider.detect(src, { view });
+        if (running) handleDetection(f, src, false);
       } catch (e) { running = false; fail(`Deteksi pose gagal: ${e.message}`); }
       busy = false;
     }
-    if (running) raf = requestAnimationFrame(tick);
   }
 
   // ---- siklus hidup
-  function stopStream() { running = false; cancelAnimationFrame(raf); stream?.getTracks().forEach((tr) => tr.stop()); stream = null; video.srcObject = null; }
+  function stopStream() { running = false; live = null; providers.mp?.reset(); cancelAnimationFrame(raf); stream?.getTracks().forEach((tr) => tr.stop()); stream = null; video.srcObject = null; }
   function reset() {
     stopStream(); capture = null; progress.hidden = true; mode = "idle"; lastFrame = null; lastMeasure = null; lastQuality = null; lastMetrics = [];
     jitterBuf = []; rawPrev = null; brightness = null; smoother.reset(); staticSource = null; staticFrame = null; lastCoverage = null;
@@ -454,7 +477,7 @@ export function AnalysisView(app) {
     if (p.an) return p.an;
     const v = photoView(p);
     if (!p.frame || !v) return null;
-    p.an = analyzeFrame({ frame: p.frame, view: v, manual, brightness: p.brightness ?? 120, line: p.line, manualRoll: p.manualRoll, provider, complexity: getSettings().complexity, source: "upload", id: uid(), name: p.name });
+    p.an = analyzeFrame({ frame: p.frame, view: v, manual, brightness: p.brightness ?? 120, line: p.line, manualRoll: p.manualRoll, provider, complexity: getSettings().yolo, source: "upload", id: uid(), name: p.name });
     return p.an;
   }
   function photoStatus(p) {
@@ -627,7 +650,7 @@ export function AnalysisView(app) {
   }
   function finish(agg, frame, quality, cal = null, name = null) {
     const coverage = frame ? buildCoverage(frame, agg.meta) : null;
-    const res = buildResult({ id: uid(), agg, frame, source: providerKind === "demo" ? "demo" : source, provider, complexity: getSettings().complexity, quality, manual, coverage });
+    const res = buildResult({ id: uid(), agg, frame, source: providerKind === "demo" ? "demo" : source, provider, complexity: getSettings().yolo, quality, manual, coverage });
     res.calibration = cal ?? calibrationSummary({ view });
     if (name) res.photoName = name;
     stopStream();
