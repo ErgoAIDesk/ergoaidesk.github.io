@@ -1,6 +1,7 @@
 // Efek visual: progres gulir, penampakan bertahap, paralaks, kilau & miring kartu, riak tombol, penghitung animasi,
 // konfeti saat semua aspek sesuai, tombol kembali ke atas, dan navigasi bawah yang menyembunyikan diri saat menggulir ke bawah.
 // Semua efek mati bila pengguna memilih "kurangi gerak" (prefers-reduced-motion). Tanpa pustaka; hanya transform/opacity.
+import { setAttr } from "./dom.js";
 const mm = (q) => typeof matchMedia === "function" && matchMedia(q).matches;
 const reduced = () => mm("(prefers-reduced-motion: reduce)");
 const finePointer = () => mm("(hover: hover) and (pointer: fine)");
@@ -37,7 +38,7 @@ export function scan(main) {
   if (reduced()) return;
   const obs = revealer();
   const live = main.querySelector(".stage, .controls-live");                 // layar kamera/analisis langsung: jangan disembunyikan
-  const sel = ".card, .hero-panel, .photo-card, .hitem, .view-sec > h2, .stats, .edu-card, .grid3 > *, details";
+  const sel = ".card, .hero-panel, .photo-card, .hitem, .view-sec > h2, .stats, .kpi, .faq, .cta-band, .edu-card, .grid3 > *, details";
   let i = 0;
   main.querySelectorAll(sel).forEach((el) => {
     if (el.closest(".dialog, .stage") || el.dataset.fx || (live && el.closest(".live-panel"))) return;
@@ -101,7 +102,7 @@ export function confetti() {
 /* ---------- gulir: progres, topbar, paralaks, nav bawah, tombol ke atas ---------- */
 function scrollFx() {
   const bar = document.createElement("div"); bar.id = "scroll-progress"; bar.setAttribute("aria-hidden", "true"); document.body.prepend(bar);
-  const top = document.createElement("button"); top.id = "to-top"; top.type = "button"; top.title = "Kembali ke atas"; top.setAttribute("aria-label", "Kembali ke atas");
+  const top = document.createElement("button"); top.id = "to-top"; top.type = "button"; setAttr(top, "title", "Kembali ke atas"); setAttr(top, "aria-label", "Kembali ke atas");
   top.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   top.addEventListener("click", () => scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" })); document.body.append(top);
   let last = scrollY, tick = false;

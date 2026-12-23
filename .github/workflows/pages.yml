@@ -23,6 +23,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Stempel versi service worker dengan hash commit
         run: sed -i "s/const VERSION = \"ergo-dev\"/const VERSION = \"ergo-${GITHUB_SHA::10}\"/" web/sw.js && grep -n "const VERSION" web/sw.js
+      # Bila repo bernama ergoaidesk.github.io, situs terbit di https://ergoaidesk.github.io/ (nama hanya sekali).
+      # Alamat lama /ergoaidesk/ (dipakai APK dan tautan yang sudah dibagikan) dialihkan agar tidak mati.
+      - name: Alihkan alamat lama
+        if: endsWith(github.repository, '.github.io')
+        run: cp -r .github/legacy-path web/ergoaidesk
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web

@@ -175,7 +175,7 @@ export function Hero3D() {
     const near = (st.yaw > 90 || st.yaw < -90) ? b.R : b.L;
     const labels = [["elbow", near.E], ["hip", [b.P[0], b.P[1], near.Sh[2]]], ["knee", near.K], ["trunk", [(b.P[0] + b.S[0]) / 2, (b.P[1] + b.S[1]) / 2, 0]], ["neck", [(b.S[0] + b.H[0]) / 2, (b.S[1] + b.H[1]) / 2, 0]]];
     const fs = Math.max(11, Math.min(14, W / 30));
-    ctx.font = `700 ${fs}px system-ui,sans-serif`; ctx.textBaseline = "middle";
+    ctx.font = `700 ${fs}px PJS, system-ui, sans-serif`; ctx.textBaseline = "middle";
     const boxes = labels.map(([id, pt]) => {
       const q = proj(pt), status = statusOf(id, st.p[id]);
       const text = `${tr(POSE_LABELS[id])} ${Math.round(st.p[id])}° ${status === "sesuai" ? "✓" : "!"}`;

@@ -2,7 +2,7 @@
 import { h, icon, modal, toast, retranslateDom, setAttr } from "./ui/dom.js";
 import { t, tr, setLang, getLang, onLangChange, LANGS } from "./i18n/index.js";
 import { changeLang } from "./i18n/switch.js";
-import { getSettings, getConsent, giveConsent } from "./store.js";
+import { getSettings, setSettings, getConsent, giveConsent } from "./store.js";
 import { getAuth, isAuthed, isGuest, logout, showGate, restoreAuth, onAuthChange } from "./auth.js";
 import { HomeView, HistoryView, EducationView, ProfileView, PrivacyView } from "./ui/pages.js";
 import { AnalysisView } from "./ui/analysis-view.js";
@@ -39,9 +39,29 @@ export const app = {
   ensureConsent
 };
 
+const sysDark = () => matchMedia("(prefers-color-scheme: dark)");
+const effectiveTheme = () => { const th = getSettings().theme; return th === "system" ? (sysDark().matches ? "dark" : "light") : th; };
 function applyTheme() {
-  const th = getSettings().theme;
-  if (th === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = th;
+  const eff = effectiveTheme();
+  document.documentElement.dataset.theme = eff;      // selalu eksplisit; "ikuti perangkat" dihitung di effectiveTheme()
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", eff === "dark" ? "#0a2458" : "#ffffff");
+  renderThemeBtn();
+}
+const SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.7.7 0 0 0-.9-.9A9.8 9.8 0 1 0 21.4 15.5a.7.7 0 0 0-.9-.9Z"/></svg>';
+function renderThemeBtn() {
+  const btn = document.getElementById("themebtn"); if (!btn) return;
+  const dark = effectiveTheme() === "dark";
+  btn.dataset.mode = dark ? "dark" : "light";
+  btn.innerHTML = `<span class="ti sun">${SUN}</span><span class="ti moon">${MOON}</span>`;
+  const label = dark ? "Ganti ke mode terang (Alt+D)" : "Ganti ke mode gelap (Alt+D)";
+  setAttr(btn, "aria-label", label); setAttr(btn, "title", label); btn.setAttribute("aria-pressed", String(dark));
+}
+export function toggleTheme() {
+  const next = effectiveTheme() === "dark" ? "light" : "dark";
+  document.documentElement.classList.add("theme-anim"); setTimeout(() => document.documentElement.classList.remove("theme-anim"), 450);
+  setSettings({ theme: next }); applyTheme();
+  if (location.hash.startsWith("#/profil")) route();
 }
 
 function ensureConsent() {
@@ -134,11 +154,14 @@ applyTheme();
 renderLangSwitch();
 setAttr(document.querySelector(".brand"), "aria-label", "Ergo AI Desk, ke beranda");
 initFx();
+document.getElementById("themebtn").addEventListener("click", toggleTheme);
+sysDark().addEventListener?.("change", () => { if (getSettings().theme === "system") applyTheme(); });
+addEventListener("keydown", (e) => { if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "d" || e.key === "D" || e.code === "KeyD")) { e.preventDefault(); toggleTheme(); } });
 renderShell();
 route();
 retranslateDom();
 onLangChange(() => {
-  renderLangSwitch();
+  renderLangSwitch(); renderThemeBtn();
   document.title = tr(titleSrc);
   retranslateDom();
   const hash = location.hash;

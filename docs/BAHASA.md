@@ -16,3 +16,8 @@
 
 ## Efek tampilan (js/ui/fx.js)
 Progres gulir, penampakan bertahap saat menggulir, paralaks hero, kilau & miring kartu mengikuti penunjuk, riak tombol, penghitung angka animasi, konfeti saat semua aspek berstatus "sesuai", tombol kembali ke atas, navigasi bawah yang bersembunyi saat menggulir ke bawah (ponsel), serta gelembung gradien di latar. Semua efek **mati** bila sistem memakai "kurangi gerak" (`prefers-reduced-motion`), dan hanya memakai transform/opacity agar ringan.
+
+## Tema dan font
+- Tombol matahari/bulan di bilah atas (atau **Alt+D**) mengganti mode terang/gelap dan disimpan di perangkat. "Ikuti perangkat" tetap tersedia di Profil.
+- Terang: dominan putih dengan aksen biru. Gelap: dominan biru. Kuning hanya untuk ajakan utama; hijau/jingga/merah hanya untuk status. Variabelnya ada di blok "PALET v4" pada `css/app.css`.
+- Font disimpan di `web/fonts` (lisensi SIL OFL): Bricolage Grotesque untuk judul, Plus Jakarta Sans untuk isi.
