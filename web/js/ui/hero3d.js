@@ -69,7 +69,7 @@ export function makeCamera({ yaw, pitch, scale, dist = 330, target = [28, 70, 0]
   };
 }
 
-const STATUS_COL = { sesuai: "#3df5a0", perlu_diperhatikan: "#ffc53d" };
+const STATUS_COL = { sesuai: "#a4ecc9", perlu_diperhatikan: "#ffc48f" };
 
 function scene(p) {
   const b = buildBody(p);
@@ -82,18 +82,18 @@ function scene(p) {
   const deskY = 67;
   poly([[30, deskY, -58], [104, deskY, -58], [104, deskY, 58], [30, deskY, 58]], "rgba(255,255,255,.20)", "rgba(255,255,255,.55)");
   for (const [x, z] of [[34, -54], [100, -54], [34, 54], [100, 54]]) line([x, 0, z], [x, deskY, z], 2.2, "rgba(255,255,255,.35)");
-  poly([[40, deskY + 1, -21], [66, deskY + 1, -21], [66, deskY + 1, 21], [40, deskY + 1, 21]], "rgba(0,194,255,.55)", "rgba(255,255,255,.7)");
+  poly([[40, deskY + 1, -21], [66, deskY + 1, -21], [66, deskY + 1, 21], [40, deskY + 1, 21]], "rgba(255,255,255,.4)", "rgba(255,255,255,.7)");
   line([93, deskY, 0], [93, 88, 0], 3, "rgba(255,255,255,.6)");
-  poly([[94, 88, -30], [94, 88, 30], [94, 120, 30], [94, 120, -30]], "rgba(8,24,70,.85)", "#00c2ff");
-  poly([[93.5, 92, -26], [93.5, 92, 26], [93.5, 116, 26], [93.5, 116, -26]], "rgba(21,101,255,.55)", null);
+  poly([[94, 88, -30], [94, 88, 30], [94, 120, 30], [94, 120, -30]], "rgba(35,57,77,.85)", "#bfe1f5");
+  poly([[93.5, 92, -26], [93.5, 92, 26], [93.5, 116, 26], [93.5, 116, -26]], "rgba(120,175,215,.6)", null);
   // kursi
   const seat = 46;
-  poly([[-20, seat, -23], [22, seat, -23], [22, seat, 23], [-20, seat, 23]], "rgba(255,61,139,.45)", "rgba(255,255,255,.55)");
-  poly([[-22, seat, -21], [-26, seat + 52, -21], [-26, seat + 52, 21], [-22, seat, 21]], "rgba(255,61,139,.35)", "rgba(255,255,255,.5)");
+  poly([[-20, seat, -23], [22, seat, -23], [22, seat, 23], [-20, seat, 23]], "rgba(246,178,148,.7)", "rgba(255,255,255,.55)");
+  poly([[-22, seat, -21], [-26, seat + 52, -21], [-26, seat + 52, 21], [-22, seat, 21]], "rgba(246,178,148,.55)", "rgba(255,255,255,.5)");
   line([0, 0, 0], [0, seat, 0], 3, "rgba(255,255,255,.5)");
   for (let i = 0; i < 5; i++) { const a = rad(72 * i + 18); line([0, 2, 0], [24 * Math.cos(a), 2, 24 * Math.sin(a)], 2.4, "rgba(255,255,255,.45)"); }
   // badan (volume tembus pandang)
-  poly([b.L.Sh, b.R.Sh, [b.P[0], b.P[1], -9], [b.P[0], b.P[1], 9]], "rgba(124,92,255,.30)", "rgba(255,255,255,.35)");
+  poly([b.L.Sh, b.R.Sh, [b.P[0], b.P[1], -9], [b.P[0], b.P[1], 9]], "rgba(255,255,255,.26)", "rgba(255,255,255,.35)");
   // tulang
   line(b.P, b.S, 6, st("trunk"), true);
   line(b.S, b.H, 5, st("neck"), true);
@@ -161,13 +161,13 @@ export function Hero3D() {
         ctx.beginPath(); ctx.moveTo(it.a.x, it.a.y); ctx.lineTo(it.b.x, it.b.y); ctx.stroke(); ctx.restore();
       } else if (it.t === "dot") {
         const r = it.r * it.q.k * scale * 0.42 * 1.5;
-        ctx.beginPath(); ctx.arc(it.q.x, it.q.y, r, 0, 7); ctx.fillStyle = it.col; ctx.fill(); ctx.strokeStyle = "#0a2a6b"; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.beginPath(); ctx.arc(it.q.x, it.q.y, r, 0, 7); ctx.fillStyle = it.col; ctx.fill(); ctx.strokeStyle = "#23394d"; ctx.lineWidth = 1.6; ctx.stroke();
       } else {
         const r = it.r * it.c.k * scale;
         const g = ctx.createRadialGradient(it.c.x - r * 0.3, it.c.y - r * 0.3, r * 0.2, it.c.x, it.c.y, r);
-        g.addColorStop(0, "#ffe9a8"); g.addColorStop(1, "#ffb21f");
+        g.addColorStop(0, "#fbe0cb"); g.addColorStop(1, "#f3bd97");
         ctx.beginPath(); ctx.arc(it.c.x, it.c.y, r, 0, 7); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(it.c.x, it.c.y); ctx.lineTo(it.n.x, it.n.y); ctx.strokeStyle = "#0a2a6b"; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(it.c.x, it.c.y); ctx.lineTo(it.n.x, it.n.y); ctx.strokeStyle = "#23394d"; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.stroke();
       }
     }
     ctx.globalAlpha = 1;
@@ -175,7 +175,7 @@ export function Hero3D() {
     const near = (st.yaw > 90 || st.yaw < -90) ? b.R : b.L;
     const labels = [["elbow", near.E], ["hip", [b.P[0], b.P[1], near.Sh[2]]], ["knee", near.K], ["trunk", [(b.P[0] + b.S[0]) / 2, (b.P[1] + b.S[1]) / 2, 0]], ["neck", [(b.S[0] + b.H[0]) / 2, (b.S[1] + b.H[1]) / 2, 0]]];
     const fs = Math.max(11, Math.min(14, W / 30));
-    ctx.font = `700 ${fs}px PJS, system-ui, sans-serif`; ctx.textBaseline = "middle";
+    ctx.font = `700 ${fs}px Nunito, system-ui, sans-serif`; ctx.textBaseline = "middle";
     const boxes = labels.map(([id, pt]) => {
       const q = proj(pt), status = statusOf(id, st.p[id]);
       const text = `${tr(POSE_LABELS[id])} ${Math.round(st.p[id])}° ${status === "sesuai" ? "✓" : "!"}`;
@@ -189,7 +189,7 @@ export function Hero3D() {
     });
     for (const { q, text, tw, col, bx, by } of boxes) {
       ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(bx + (bx > q.x ? 0 : tw), by); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = "rgba(6,22,70,.84)"; ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+      ctx.fillStyle = "rgba(35,57,77,.86)"; ctx.strokeStyle = col; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by - 10, tw, 20, 8) : ctx.rect(bx, by - 10, tw, 20); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#fff"; ctx.fillText(text, bx + 7, by);
     }

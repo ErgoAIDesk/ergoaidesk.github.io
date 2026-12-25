@@ -44,7 +44,7 @@ const effectiveTheme = () => { const th = getSettings().theme; return th === "sy
 function applyTheme() {
   const eff = effectiveTheme();
   document.documentElement.dataset.theme = eff;      // selalu eksplisit; "ikuti perangkat" dihitung di effectiveTheme()
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", eff === "dark" ? "#0a2458" : "#ffffff");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", eff === "dark" ? "#14304a" : "#dcecf5");
   renderThemeBtn();
 }
 const SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>';
@@ -98,7 +98,7 @@ function renderAccount() {
     acctEl.append(h("span", { class: "acct-chip guest" }, icon("user", 16), h("span", {}, "Tamu")),
       h("button", { class: "btn ghost sm", type: "button", onclick: () => { showGate(location.hash); } }, t("btn.login")));
     guestEl.hidden = false;
-    guestEl.append(icon("info", 18), h("span", {}, "Mode tamu: data analisis hanya tersimpan sementara dan hilang saat tab/aplikasi ditutup. "),
+    guestEl.append(icon("info", 18), h("span", {}, "Mode tamu: hasil hilang saat aplikasi ditutup."),
       h("button", { class: "linklike", type: "button", onclick: () => { showGate(location.hash); } }, "Masuk untuk menyimpan"));
   }
 }
@@ -109,12 +109,11 @@ function moveInd() {
   const a = navEl.querySelector(".nav-item.active"); navInd.style.opacity = a ? "1" : "0"; if (!a) return;
   navInd.style.width = `${a.offsetWidth}px`; navInd.style.transform = `translateX(${a.offsetLeft}px)`;
 }
-addEventListener("resize", moveInd); document.fonts?.ready.then(() => moveInd());
+if (typeof ResizeObserver === "function") new ResizeObserver(() => moveInd()).observe(navEl); else addEventListener("resize", moveInd);
 
 function renderShell() {
   renderAccount();
   navEl.replaceChildren(...NAV.map(([href, key, ic]) => h("a", { href, class: "nav-item", "data-href": href }, icon(ic, 22), h("span", {}, t(key)))), navInd);
-  document.getElementById("brand-tag").textContent = t("app.tagline");
 }
 
 const ROUTES = [

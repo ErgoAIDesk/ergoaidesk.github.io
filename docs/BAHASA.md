@@ -14,13 +14,8 @@
 - Terjemahan Inggris ditulis mesin dan **belum ditinjau penutur asli** maupun ahli ergonomi. Istilah teknis perlu ditinjau sebelum dipakai resmi.
 - Uji otomatis memeriksa kelengkapan kunci dan jumlah placeholder, bukan ketepatan makna.
 
-## Efek tampilan (js/ui/fx.js)
-Progres gulir, penampakan bertahap saat menggulir, paralaks hero, kilau & miring kartu mengikuti penunjuk, riak tombol, penghitung angka animasi, konfeti saat semua aspek berstatus "sesuai", tombol kembali ke atas, navigasi bawah yang bersembunyi saat menggulir ke bawah (ponsel), serta gelembung gradien di latar. Semua efek **mati** bila sistem memakai "kurangi gerak" (`prefers-reduced-motion`), dan hanya memakai transform/opacity agar ringan.
-
-## Tema dan font
-- Tombol matahari/bulan di bilah atas (atau **Alt+D**) mengganti mode terang/gelap dan disimpan di perangkat. "Ikuti perangkat" tetap tersedia di Profil.
-- Terang: dominan putih dengan aksen biru. Gelap: dominan biru. Kuning hanya untuk ajakan utama; hijau/jingga/merah hanya untuk status. Variabelnya ada di blok "PALET v4" pada `css/app.css`.
-- Font disimpan di `web/fonts` (lisensi SIL OFL): Bricolage Grotesque untuk judul, Plus Jakarta Sans untuk isi.
-
-## Ilustrasi
-Semua gambar ada di `js/ui/art.js`: SVG asli dengan satu tokoh yang posenya dihitung (membungkuk, tegak, meregang). Ilustrasi hanya hiasan, bukan hasil ukur, dan diam bila perangkat memakai "kurangi gerak".
+## Tampilan "meja kerja di pagi hari"
+- `css/app.css` ditulis ulang sebagai satu berkas tanpa lapisan timpa-menimpa. Semua warna adalah variabel di bagian atas: terang = putih dan biru langit lembut, gelap = biru senja dengan lampu menyala. Persik hanya untuk ajakan utama, hijau/jingga/merah hanya untuk status.
+- Huruf (di `web/fonts`, lisensi SIL OFL): Fredoka untuk judul, Nunito untuk isi.
+- Gambar di `js/ui/art.js` adalah SVG asli. `Room()` = ruangan pembuka (jendela, lampu, kucing, tokoh yang duduknya diluruskan dengan penggeser). Hanya hiasan, bukan hasil ukur.
+- Mode terang/gelap dan bahasa: tombol melayang, Profil, atau **Alt+D**. Gerak berhenti bila perangkat memakai "kurangi gerak".

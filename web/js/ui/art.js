@@ -12,17 +12,16 @@ const POSE = {
 const blend = (A, B, t) => { const o = {}; for (const k in A) o[k] = Array.isArray(A[k]) ? [mix(A[k][0], B[k][0], t), mix(A[k][1], B[k][1], t)] : mix(A[k], B[k], t); return o; };
 const FOCUS = { head: "hd", elbow: "el", trunk: "sh", knee: "kn", hip: "hip" };
 
-const markup = (desk) => `<svg viewBox="0 0 380 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<ellipse class="a-floor" cx="190" cy="282" rx="168" ry="12"/>
-${desk ? `<g class="a-room"><rect class="a-win" x="214" y="14" width="0" height="0" rx="12"/><g class="a-plant"><path class="a-pot" d="M328 172h30l-5-28h-20z"/><path class="a-leaf" d="M343 146c-4-26-22-30-26-32 0 18 8 28 26 32z"/><path class="a-leaf l2" d="M343 146c2-30 18-38 24-42 2 22-6 36-24 42z"/><path class="a-leaf l3" d="M343 146c-6-20-2-40 2-50 8 14 8 34-2 50z"/></g></g>` : ""}
-<g class="a-chair"><path d="M96 118q-12 48 0 96" fill="none" stroke-width="15" stroke-linecap="round"/><path d="M98 224h82" stroke-width="16" stroke-linecap="round"/><path d="M138 230v34M108 276l30-14 30 14" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
-${desk ? `<g class="a-desk"><rect x="186" y="174" width="180" height="11" rx="5.5"/><path d="M350 184v94" stroke-width="9" stroke-linecap="round"/></g>
-<g class="a-screen"><path class="a-stand" d="M284 172h36M302 172v-34" stroke-width="7" stroke-linecap="round" fill="none"/><path class="a-beam" d="M284 76L150 60v50L284 128z"/><rect class="a-mon" x="284" y="58" width="14" height="88" rx="6"/></g><rect class="a-kb" x="196" y="167" width="46" height="7" rx="3.5"/>` : ""}
-<g class="a-man"><path class="p-leg" fill="none" stroke-width="30"/><path class="p-shin" fill="none" stroke-width="22"/><path class="p-shoe" fill="none" stroke-width="15"/>
-<path class="p-neck" fill="none" stroke-width="17"/><path class="p-body" fill="none" stroke-width="50"/>
-<g class="p-head"><circle r="25" class="skin"/><path class="hair" d="M-25 4C-34-34 14-42 24-14 8-18-4-14-8-6c-2 8-6 12-9 20-4-2-6-6-8-10z"/><circle class="eye" cx="13" cy="-1" r="2.6"/><path class="smile" d="M9 11q6 4 11-1" fill="none"/><circle class="skin" cx="-6" cy="3" r="5"/></g>
-<path class="p-arm" fill="none" stroke-width="19"/><path class="p-fore" fill="none" stroke-width="15"/><circle class="p-hand skin" r="9"/></g>
-<g class="a-sk"><path class="sk-l" fill="none"/>${"<circle class=\"sk-j\" r=\"5.5\"/>".repeat(7)}</g><circle class="a-ping" r="13"/></svg>`;
+const markup = (desk) => `<svg viewBox="0 0 380 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+${desk ? `<g class="a-plant"><path class="a-leaf" d="M343 142c-6-24-24-30-30-30 0 20 12 30 30 30z"/><path class="a-leaf l2" d="M343 142c0-28 18-38 26-40 2 24-8 38-26 40z"/><path class="a-leaf l3" d="M343 144c-10-20-6-42 1-54 10 14 12 36-1 54z"/><path class="a-pot" d="M327 142h32q-1 32-16 32t-16-32z"/></g>` : ""}
+<g class="a-chair"><path d="M97 122q-13 44 2 88" fill="none" stroke-width="17" stroke-linecap="round"/><path d="M100 225h76" stroke-width="18" stroke-linecap="round"/><path d="M138 232v32M108 278q2-14 30-14t30 14" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+${desk ? `<g class="a-desk"><path class="leg" d="M212 184l-6 94M346 184l8 94" stroke-width="8" stroke-linecap="round"/><rect x="188" y="173" width="182" height="13" rx="6.5"/></g>
+<g class="a-screen"><path class="a-stand" d="M286 171h34M303 171v-36" stroke-width="7" stroke-linecap="round" fill="none"/><path class="a-beam" d="M286 74L176 66v44l110 18z"/><rect class="a-mon" x="286" y="54" width="13" height="90" rx="6.5"/></g><rect class="a-kb" x="198" y="166" width="46" height="7" rx="3.5"/><g class="a-mug"><path d="M255 152h20v15q0 6-6 6h-8q-6 0-6-6z"/><path class="ear" d="M275 156q8 0 8 6t-8 6" fill="none" stroke-width="3.5"/><path class="steam" d="M261 146q-4-6 0-11t0-10M269 146q-4-6 0-11t0-10" fill="none" stroke-width="2.4" stroke-linecap="round"/></g>` : ""}
+<g class="a-man"><path class="p-leg" fill="none" stroke-width="31"/><path class="p-shin" fill="none" stroke-width="23"/><path class="p-shoe" fill="none" stroke-width="15"/>
+<path class="p-neck" fill="none" stroke-width="16"/><path class="p-body" fill="none" stroke-width="52"/>
+<g class="p-head"><path class="hair back" d="M-27 2C-32-26-10-37 8-33c14 3 20 12 18 18-8-5-18-5-26-2-3 9-6 17-7 27-11 1-19-2-20-8z"/><circle r="24.5" class="skin"/><path class="hair" d="M-25 6C-33-22-14-36 6-33c13 2 20 10 19 17-9-4-19-4-27 0-2 7-4 13-8 18-5-1-9 0-15 4z"/><circle class="skin" cx="-6" cy="4" r="5.4"/><path class="eye" d="M10 0q3 2.600 6 0" fill="none"/><circle class="eye-o" cx="13" cy="0" r="2.7"/><circle class="cheek" cx="8" cy="9" r="4.200"/><path class="mouth" d="M12 12q4 3 8 0" fill="none"/></g>
+<path class="p-arm" fill="none" stroke-width="20"/><path class="p-fore" fill="none" stroke-width="16"/><circle class="p-hand skin" r="8.500"/></g>
+<g class="a-sk"><path class="sk-l" fill="none"/>${"<circle class=\"sk-j\" r=\"4.6\"/>".repeat(7)}</g><circle class="a-ping" r="13"/></svg>`;
 
 /** Tokoh yang bisa dipose. opt: { desk, skeleton, focus, t } */
 export function Figure({ desk = true, skeleton = true, focus = null, t = 1, cls = "" } = {}) {
@@ -38,6 +37,7 @@ export function Figure({ desk = true, skeleton = true, focus = null, t = 1, cls 
     q(".p-hand").setAttribute("transform", `translate(${P(p.wr)})`);
     sk.setAttribute("d", `M${P(p.hd)}L${P(p.sh)}L${P(p.hip)}L${P(p.kn)}L${P(p.an)}M${P(p.sh)}L${P(p.el)}L${P(p.wr)}`);
     [p.hd, p.sh, p.hip, p.kn, p.an, p.el, p.wr].forEach((a, i) => J[i].setAttribute("transform", `translate(${P(a)})`));
+    q(".mouth").setAttribute("d", `M11 ${(13 - good * 1.5).toFixed(1)}q4.500 ${(-2.5 + good * 7).toFixed(1)} 9 0`);
     if (scr) scr.setAttribute("transform", `translate(0 ${p.scr.toFixed(1)})`);
     if (focus) ping.setAttribute("transform", focus === "monitor" ? "translate(291 100)" : `translate(${P(p[FOCUS[focus]] || p.sh)})`);
     el.style.setProperty("--good", good.toFixed(3)); el.classList.toggle("good", good > 0.72);
@@ -85,27 +85,30 @@ export function eduArt(topic) {
   return Figure({ ...EDU[topic], skeleton: topic === "Dasar" }).el;
 }
 
-/* ---------- beranda: cerita postur yang mengikuti gulir ---------- */
-export function PostureStory() {
-  const fig = Figure({ t: 0 }), bar = h("span", { class: "story-fill" });
-  const steps = [
-    ["Mendekat ke layar", "Punggung melengkung dan kepala maju. Kerangka berwarna jingga menandai posisi yang perlu diperhatikan."],
-    ["Atur meja dan layar", "Naikkan layar, dekatkan papan ketik, lalu mundur sampai punggung tertopang sandaran."],
-    ["Duduk lebih netral", "Kepala kembali di atas bahu dan siku lebih terbuka. Kerangka berubah hijau."]
-  ].map(([a, b], i) => h("li", { class: "story-step" }, h("span", { class: "story-n", "aria-hidden": "true" }, i + 1), h("div", {}, h("h3", {}, a), h("p", {}, b))));
-  const el = h("section", { class: "story" },
-    h("div", { class: "story-art" }, fig.el, h("div", { class: "story-bar", "aria-hidden": "true" }, bar), h("p", { class: "story-cap" }, "Ilustrasi. Gulir untuk mengubah postur.")),
-    h("div", { class: "story-text" }, h("p", { class: "eyebrow" }, "Gulir dan lihat"), h("h2", {}, "Dari membungkuk ke posisi netral"), h("ol", {}, steps)));
-  let tick = 0;
-  const upd = () => {
-    tick = 0; if (!el.isConnected) return;
-    const mid = innerHeight * .62, a = steps[0].getBoundingClientRect(), b = steps[2].getBoundingClientRect();
-    const k = Math.max(0, Math.min(1, (mid - a.top) / Math.max(1, b.top + b.height * .5 - a.top)));
-    fig.set(k); bar.style.transform = `scaleX(${k})`; const at = (s) => { const r = s.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight * .55); }; const cur = [0, 1, 2].reduce((m, i) => (at(steps[i]) < at(steps[m]) ? i : m), 0); steps.forEach((s, i) => s.classList.toggle("on", i === cur));
-  };
-  const on = () => { tick ||= requestAnimationFrame(upd); };
-  addEventListener("scroll", on, { passive: true }); addEventListener("resize", on); requestAnimationFrame(upd);
-  return { el, destroy() { removeEventListener("scroll", on); removeEventListener("resize", on); } };
+/* ---------- ruangan: pembuka beranda dan layar masuk ---------- */
+const CAT = `<svg viewBox="0 0 150 84" aria-hidden="true" focusable="false"><path class="c-tail" d="M22 66q-20-2-14-18t18-4" fill="none" stroke-width="9" stroke-linecap="round"/><path class="c-body" d="M18 76q-6-40 38-42 44-2 60 42z"/><path class="c-spot" d="M40 38q16-8 32-2-4 16-18 16t-14-14z"/><g class="c-head"><path class="c-body" d="M88 34l2-20 13 9q8-2 16 0l13-9 2 20q6 26-22 27-28-1-24-27z"/><path class="c-in" d="M93 22l6 5-5 5zM129 22l-6 5 5 5z"/><path class="c-shut" d="M98 42q4 4 8 0M116 42q4 4 8 0" fill="none"/><g class="c-open"><circle cx="102" cy="41" r="3"/><circle cx="120" cy="41" r="3"/></g><path class="c-nose" d="M108.500 47h5l-2.500 3z"/><path class="c-shut m" d="M106 53q2.500 2.500 5 0 2.500 2.500 5 0" fill="none"/></g></svg>`;
+const WINDOW = `<svg viewBox="0 0 260 250" aria-hidden="true" focusable="false"><defs><clipPath id="win"><path d="M20 236V118a110 104 0 0 1 220 0v118z"/></clipPath></defs><g clip-path="url(#win)"><rect class="w-sky" width="260" height="250"/><circle class="w-sun" cx="176" cy="92" r="30"/><g class="w-stars"><circle cx="70" cy="66" r="2.500"/><circle cx="112" cy="46" r="2"/><circle cx="98" cy="104" r="2"/><circle cx="214" cy="140" r="2"/><circle cx="56" cy="128" r="2"/></g><g class="w-cloud"><ellipse cx="82" cy="112" rx="34" ry="13"/><ellipse cx="98" cy="102" rx="20" ry="15"/></g><path class="w-hill" d="M0 200q60-52 130-18t140-26v100H0z"/><path class="w-hill h2" d="M0 224q90-40 150-8t120-6v50H0z"/></g><path class="w-frame" d="M20 236V118a110 104 0 0 1 220 0v118zM130 16v220M22 138h216" fill="none"/><path class="w-sill" d="M8 238h244"/></svg>`;
+
+/** Ruang kerja yang tenang: jendela, lampu, kucing, dan tokoh yang duduknya bisa diluruskan. */
+export function Room({ slider = true } = {}) {
+  const fig = Figure({ t: 0, cls: "room-fig" }), part = (cls, svg) => { const e = h("div", { class: cls, "aria-hidden": "true" }); e.innerHTML = svg; return e; };
+  const cat = part("room-cat", CAT);
+  const el = h("div", { class: "room" }, h("div", { class: "room-floor", "aria-hidden": "true" }), part("room-win", WINDOW),
+    part("room-lamp", `<svg viewBox="0 0 90 150" focusable="false"><path class="l-cord" d="M45 0v96"/><path class="l-shade" d="M45 90q32 2 38 40H7q6-38 38-40z"/><path class="l-bulb" d="M33 131a12 10 0 0 0 24 0z"/></svg>`), fig.el, cat);
+  const set = (v) => { fig.set(v); el.classList.toggle("awake", v > 0.72); };
+  let raf = 0, moved = false;
+  if (slider) {
+    const inp = h("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Luruskan duduknya", oninput: () => { moved = true; cancelAnimationFrame(raf); set(inp.value / 100); } });
+    el.append(h("label", { class: "room-slide" }, h("span", {}, "Geser untuk meluruskan duduknya"), inp));
+    if (reduced()) { inp.value = "100"; set(1); }
+    else {   // sekali di awal: tokoh menegakkan diri, lalu menunggu disentuh
+      const t0 = performance.now() + 900, step = (now) => {
+        if (moved) return; const k = Math.max(0, Math.min(1, (now - t0) / 1500)), e = k * k * (3 - 2 * k); set(e); inp.value = String(Math.round(e * 100));
+        if (k < 1) raf = requestAnimationFrame(step);
+      }; raf = requestAnimationFrame(step);
+    }
+  } else { fig.loop(); el.classList.add("awake"); }
+  return { el, destroy() { cancelAnimationFrame(raf); } };
 }
 
 /* ---------- beranda: jeda 30 detik ---------- */
@@ -126,7 +129,7 @@ export function BreakTimer() {
       fig.stretch(p === 0 ? Math.min(1, s / 2.5) : p === 1 ? Math.max(0, 1 - (s - 10) / 2.5) : 0); raf = requestAnimationFrame(step);
     }; raf = requestAnimationFrame(step);
   }
-  const el = h("section", { class: "brk" }, fig.el, h("div", { class: "brk-body" }, h("p", { class: "eyebrow" }, "Jeda 30 detik"), h("h2", {}, "Bergerak sebentar, sekarang"),
-    h("p", { class: "muted" }, "Posisi terbaik pun perlu diselingi gerak. Ikuti gerakan ringan ini dan hentikan bila terasa nyeri."), h("div", { class: "brk-row" }, ring, h("div", {}, say, btn))));
+  const el = h("section", { class: "brk" }, fig.el, h("div", { class: "brk-body" }, h("h2", {}, "Jeda dulu 30 detik"),
+    h("p", { class: "muted" }, "Duduk sebaik apa pun tetap perlu diselingi gerak. Ikuti gerakan ringan ini, dan hentikan bila terasa nyeri."), h("div", { class: "brk-row" }, ring, h("div", {}, say, btn))));
   return { el, destroy() { cancelAnimationFrame(raf); } };
 }

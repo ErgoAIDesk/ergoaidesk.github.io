@@ -37,31 +37,20 @@ async function getProvider(kind, onStatus) {
 
 function guideSuperior() {
   const svg = `<svg viewBox="0 0 320 170" role="img" aria-label="Ilustrasi posisi: kamera di atas pengguna, menghadap tegak lurus ke bawah, sejajar dengan meja dan monitor; kepala dan kedua bahu terlihat dari atas.">
-  <rect x="0" y="0" width="320" height="170" rx="12" fill="#0b1f33"/>
-  <rect x="70" y="14" width="150" height="14" rx="3" fill="#1e3a5f" stroke="#3b82f6"/><text x="145" y="25" fill="#bfdbfe" font-size="10" text-anchor="middle" font-family="system-ui">monitor / meja</text>
-  <rect x="55" y="34" width="180" height="34" rx="4" fill="none" stroke="#64748b" stroke-dasharray="4 3"/>
-  <ellipse cx="145" cy="112" rx="58" ry="22" fill="none" stroke="#22c55e" stroke-width="5"/>
-  <circle cx="145" cy="104" r="17" fill="rgba(34,197,94,.18)" stroke="#22c55e" stroke-width="3"/>
-  <g stroke="#22c55e" stroke-width="5" stroke-linecap="round" fill="none"><path d="M92 112L76 84"/><path d="M198 112L214 84"/><path d="M76 84L100 66"/><path d="M214 84L190 66"/></g>
-  <g fill="#fff" stroke="#0b1f33" stroke-width="2"><circle cx="92" cy="112" r="5"/><circle cx="198" cy="112" r="5"/><circle cx="76" cy="84" r="5"/><circle cx="214" cy="84" r="5"/><circle cx="145" cy="92" r="4"/></g>
-  <path d="M20 112H270" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5 4"/>
-  <g transform="translate(262 126)"><rect width="34" height="24" rx="5" fill="#3b82f6"/><circle cx="17" cy="12" r="6" fill="#0b1f33"/><circle cx="17" cy="12" r="3" fill="#93c5fd"/></g>
-  <text x="14" y="150" fill="#bfdbfe" font-size="11" font-family="system-ui">kamera di atas, menghadap ke bawah,</text><text x="14" y="164" fill="#bfdbfe" font-size="11" font-family="system-ui">sejajar meja/monitor</text></svg>`;
+    <rect class="g-bg" width="320" height="170" rx="18"/><rect class="g-wood" x="186" y="22" width="104" height="44" rx="8"/><rect class="g-ink" x="206" y="26" width="64" height="7" rx="3.5"/><rect class="g-ink" x="216" y="50" width="44" height="9" rx="4"/>
+    <path class="g-arm" d="M206 112Q200 84 222 62M270 112q6-28-16-50"/><rect class="g-shirt" x="198" y="98" width="80" height="34" rx="17"/><circle class="g-hair" cx="238" cy="104" r="19"/><path class="g-line" d="M206 115h64M206 115Q200 86 222 62M270 115q6-29-16-53"/><circle class="g-dot" cx="206" cy="115" r="4"/><circle class="g-dot" cx="270" cy="115" r="4"/>
+    <path class="g-cone" d="M62 58L26 112h72z"/><rect class="g-cam" x="44" y="34" width="36" height="24" rx="7"/><circle class="g-lens" cx="62" cy="58" r="6"/>
+    <text x="16" y="132">kamera di atas, menghadap ke bawah,</text><text x="16" y="149">sejajar meja/monitor</text></svg>`;
   return h("div", { class: "guide-illus", html: svg });
 }
 
 function guideIllustration(view = "lateral") {
   if (view === "superior") return guideSuperior();
   const svg = `<svg viewBox="0 0 320 170" role="img" aria-label="Ilustrasi posisi: kamera di samping, setinggi pinggul hingga dada, sekitar dua meter dari pengguna yang duduk menghadap monitor.">
-  <rect x="0" y="0" width="320" height="170" rx="12" fill="#0b1f33"/>
-  <rect x="196" y="82" width="86" height="5" rx="2" fill="#64748b"/><rect x="236" y="87" width="5" height="52" fill="#64748b"/>
-  <rect x="262" y="40" width="8" height="42" rx="2" fill="#94a3b8"/><rect x="240" y="30" width="56" height="34" rx="4" fill="#1e3a5f" stroke="#3b82f6"/>
-  <path d="M96 140V98h46" stroke="#64748b" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M84 66v40" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
-  <g stroke="#22c55e" stroke-width="5" stroke-linecap="round" fill="none"><path d="M118 40l-2 30 2 28 36 2"/><path d="M116 70l26 22 22-4"/><path d="M154 100l4 38"/></g>
-  <g fill="#fff" stroke="#0b1f33" stroke-width="2"><circle cx="118" cy="38" r="6"/><circle cx="116" cy="70" r="5"/><circle cx="142" cy="92" r="5"/><circle cx="164" cy="88" r="5"/><circle cx="118" cy="98" r="5"/><circle cx="154" cy="100" r="5"/><circle cx="158" cy="138" r="5"/></g>
-  <g transform="translate(24 68)"><rect width="30" height="22" rx="5" fill="#3b82f6"/><circle cx="15" cy="11" r="6" fill="#0b1f33"/><circle cx="15" cy="11" r="3" fill="#93c5fd"/></g>
-  <path d="M58 79H100" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5 4"/>
-  <text x="14" y="118" fill="#bfdbfe" font-size="11" font-family="system-ui">kamera ±2 m, setinggi</text><text x="14" y="132" fill="#bfdbfe" font-size="11" font-family="system-ui">pinggul–dada, dari samping</text></svg>`;
+    <rect class="g-bg" width="320" height="170" rx="18"/><path class="g-floor" d="M16 140h288"/><path class="g-cone" d="M66 82l92-38v88z"/><rect class="g-cam" x="28" y="70" width="38" height="25" rx="7"/><circle class="g-lens" cx="66" cy="82" r="6"/><path class="g-leg" d="M46 95v45M46 104l-13 36M46 104l13 36"/>
+    <path class="g-chair" d="M170 74v42h30M186 116v24"/><path class="g-pant" d="M188 108h34v30"/><path class="g-body" d="M188 104V72"/><circle class="g-skin" cx="190" cy="48" r="13"/><path class="g-hairp" d="M177 50q-1-17 14-16 12 1 12 9-10-3-17 1-2 6-9 6z"/><path class="g-arm2" d="M189 78l5 20h26"/><path class="g-woodp" d="M212 102h84M288 102v38"/><path class="g-inkp" d="M262 60v32M262 92v8"/>
+    <path class="g-line" d="M190 50v24l-2 34h34v30M190 76l4 22h26"/><circle class="g-dot" cx="190" cy="75" r="4"/><circle class="g-dot" cx="188" cy="108" r="4"/><circle class="g-dot" cx="222" cy="108" r="4"/>
+    <text x="16" y="22">kamera ±2 m, setinggi</text><text x="16" y="39">pinggul–dada, dari samping</text></svg>`;
   return h("div", { class: "guide-illus", html: svg });
 }
 
@@ -132,7 +121,7 @@ export function AnalysisView(app) {
   const rollInput = h("input", { type: "number", min: -CAL.markerMax, max: CAL.markerMax, step: "0.5", inputmode: "decimal", placeholder: "0", "aria-label": "Koreksi putaran foto dalam derajat",
     oninput: (e) => { const p = curPhoto(); if (!p) return; const v = parseFloat(e.target.value); p.manualRoll = Number.isFinite(v) ? Math.max(-CAL.markerMax, Math.min(CAL.markerMax, v)) : null; calChanged(); } });
   const bClearCal = btn("Hapus kalibrasi foto ini", "trash", () => { const p = curPhoto(); if (!p) return; p.line = null; p.manualRoll = null; markerPts = []; markerMode = false; rollInput.value = ""; calChanged(); }, "btn ghost");
-  const calCard = h("div", { class: "card cal-card" }, h("h2", { class: "h3" }, "Kalibrasi sudut kamera"),
+  const calCard = h("details", { class: "card cal-card" }, h("summary", {}, "Kalibrasi sudut kamera"),
     h("p", { class: "muted small" }, "Sudut 2D hanya benar bila kamera lurus. Gunakan sensor ponsel (kamera langsung) atau tandai garis yang seharusnya mendatar pada foto (tepi meja, garis lantai, dasar monitor)."),
     h("h3", { class: "h4" }, "Sensor kemiringan ponsel"), attBox, bSensor,
     h("h3", { class: "h4" }, "Penanda sejajar lantai (foto)"),
@@ -157,11 +146,10 @@ export function AnalysisView(app) {
     h("header", { class: "view-head" }, headArt("analysis"), h("h1", {}, "Analisis postur"), leadEl),
     seg, autoToggle, viewNote,
     h("div", { class: "analysis-grid" },
-      h("div", { class: "col-main" }, stage, controls, autoNote, rotNote, photoBox, fileInput),
+      h("div", { class: "col-main" }, stage, controls, autoNote, rotNote, photoBox, fileInput, calCard),
       h("aside", { class: "col-side" },
         h("div", { class: "card" }, h("h2", { class: "h3" }, "Kualitas pengambilan"), qualityBox),
-        h("div", { class: "card" }, h("h2", { class: "h3" }, "Nilai sementara"), liveBox, h("p", { class: "muted small" }, "Nilai sementara berubah mengikuti gerakan. Hasil resmi diambil dari median selama 3 detik.")),
-        calCard
+        h("div", { class: "card" }, h("h2", { class: "h3" }, "Nilai sementara"), liveBox, h("p", { class: "muted small" }, "Nilai sementara berubah mengikuti gerakan. Hasil resmi diambil dari median selama 3 detik."))
       )),
     h("div", { class: "card" }, h("h2", { class: "h3" }, "Bagian tubuh yang terlihat dan alasannya"),
       h("p", { class: "muted small" }, "Keterangan bagian mana yang tidak dapat dianalisis, apakah karena tidak terlihat, tertutup, di luar bingkai, atau memang tidak dinilai pada tampak ini."), covBox),
@@ -616,7 +604,7 @@ export function AnalysisView(app) {
     ctx.save(); ctx.strokeStyle = "#facc15"; ctx.fillStyle = "#facc15"; ctx.lineWidth = 2.5 * S; ctx.setLineDash([8 * S, 5 * S]);
     if (pts.length === 2) { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke(); }
     ctx.setLineDash([]); for (const q of pts) { ctx.beginPath(); ctx.arc(q.x, q.y, 5 * S, 0, 7); ctx.fill(); }
-    if (pts.length === 2) { ctx.font = `${600} ${13 * S}px PJS, system-ui`; ctx.fillText(`garis acuan ${rollFromLine(pts[0], pts[1]).toFixed(1)}°`, Math.min(pts[0].x, pts[1].x) + 6 * S, Math.min(pts[0].y, pts[1].y) - 8 * S); }
+    if (pts.length === 2) { ctx.font = `${600} ${13 * S}px Nunito, system-ui`; ctx.fillText(`garis acuan ${rollFromLine(pts[0], pts[1]).toFixed(1)}°`, Math.min(pts[0].x, pts[1].x) + 6 * S, Math.min(pts[0].y, pts[1].y) - 8 * S); }
     ctx.restore();
   }
   function redrawStatic() {
