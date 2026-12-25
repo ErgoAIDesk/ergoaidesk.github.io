@@ -8,7 +8,7 @@ import { listHistory, deleteResult, clearHistory, getSettings, setSettings, getT
 import { api } from "../api.js";
 import { getAuth, isGuest, logout, showGate, deleteAccount as authDelete } from "../auth.js";
 import { Hero3D } from "./hero3d.js";
-import { headArt, eduArt, Room, BreakTimer } from "./art.js";
+import { headArt, eduArt, Preview, BreakTimer } from "./art.js";
 
 const mark = (s) => (s === "sesuai" ? "✓" : s === "perlu_diperhatikan" ? "!" : "?");
 
@@ -26,7 +26,7 @@ export function HomeView() {
     ["Tekukan pergelangan tangan dan telapak kaki", "tidak dinilai: YOLO26 Pose tidak membaca titik jari dan tumit"],
     ["Jarak monitor, tinggi layar, kontak punggung", "tidak diukur dari gambar; diisi pengguna"]
   ];
-  const hero3d = Hero3D(), room = Room(), brk = BreakTimer(), how = h("section", { class: "sec how" });
+  const hero3d = Hero3D(), preview = Preview(), brk = BreakTimer();
   const faqs = [
     ["Apakah foto atau video saya dikirim ke server?", "Tidak. Pembacaan titik tubuh berjalan di perangkat Anda. Foto dan video tidak pernah disimpan; yang tersimpan hanya angka hasil, dan hanya bila Anda menekan simpan."],
     ["Seberapa akurat hasilnya?", "Ini skrining awal dari gambar 2D, bukan pengukuran klinis. Akurasi pada orang duduk sungguhan belum divalidasi, jadi hasil berstatus perkiraan dan selalu disertai tingkat keyakinan."],
@@ -34,25 +34,28 @@ export function HomeView() {
     ["Bagaimana jika ada bagian tubuh yang tidak terlihat?", "Bagian itu ditandai “belum dapat dinilai” beserta alasannya. Aplikasi tidak mengarang angka."],
     ["Apakah ini pengganti ahli ergonomi atau petugas K3?", "Bukan. Hasilnya hanya panduan awal; keputusan akhir tetap pada penilaian ahli."]
   ];
-  how.append(h("h2", {}, "Cara memakainya"), h("ol", { class: "steps" }, steps.map(([n, a, b]) => h("li", {}, h("span", { class: "step-n", "aria-hidden": "true" }, n), h("div", {}, h("h3", {}, a), h("p", {}, b))))));
+  const panel = (cls, ...kids) => h("section", { class: `panel ${cls}` }, h("div", { class: "panel-in" }, kids));
+  const how = panel("p-how", h("h2", {}, "Cara memakainya"), h("ol", { class: "steps" }, steps.map(([n, a, b]) => h("li", {}, h("span", { class: "step-n", "aria-hidden": "true" }, n), h("div", {}, h("h3", {}, a), h("p", {}, b))))));
   const home = { el: h("section", { class: "view home" },
-    h("div", { class: "hero" }, room.el,
+    panel("p-hero",
       h("div", { class: "hero-text" },
-        h("h1", {}, "Duduk lebih nyaman saat bekerja"),
-        h("p", { class: "lead" }, "Arahkan kamera dari samping, atau unggah foto. Ergo AI Desk membaca posisi duduk Anda dan menunjukkan apa yang bisa dirapikan."),
+        h("h1", {}, "Kenali posisi duduk Anda saat bekerja"),
+        h("p", { class: "lead" }, "Arahkan kamera dari samping, atau unggah foto. Ergo AI Desk membaca sudut tubuh Anda dan menunjukkan apa yang bisa disesuaikan."),
         h("div", { class: "controls" },
-          h("a", { class: "btn cta lg", href: "#/analisis" }, icon("camera", 20), h("span", {}, t("btn.start"))),
-          h("button", { class: "btn quiet lg", type: "button", onclick: () => how.scrollIntoView({ behavior: "smooth", block: "start" }) }, "Lihat cara memakainya")))),
+          h("a", { class: "btn primary lg", href: "#/analisis" }, icon("camera", 20), h("span", {}, t("btn.start"))),
+          h("button", { class: "btn quiet lg", type: "button", onclick: () => how.scrollIntoView({ behavior: "smooth", block: "start" }) }, "Lihat cara memakainya"))),
+      preview.el),
     how,
-    h("section", { class: "sec try3d" }, h("div", { class: "sec-head" }, h("h2", {}, "Putar, lalu coba posisinya"), h("p", {}, "Pilih contoh postur atau atur sudutnya sendiri untuk melihat bagian mana yang berubah.")), hero3d.el),
-    brk.el,
-    h("section", { class: "sec honest" },
-      h("div", {}, h("h2", {}, "Yang kami baca, dan yang tidak"), h("p", {}, t("privacy.short")), h("p", {}, h("a", { href: "#/privasi" }, "Baca pemberitahuan privasi"))),
-      h("ul", { class: "analyzed" }, analyzed.map(([a, b]) => h("li", {}, h("strong", {}, a), h("span", { class: "muted" }, b))))),
-    h("section", { class: "sec asks" }, h("h2", {}, "Yang sering ditanyakan"),
-      h("div", {}, faqs.map(([q, a]) => h("details", { class: "faq" }, h("summary", {}, h("span", {}, q), h("span", { class: "plus", "aria-hidden": "true" })), h("p", { class: "faq-a" }, a))))),
-    h("p", { class: "fineprint" }, t("disclaimer"))
-  ), destroy() { hero3d.destroy(); room.destroy(); brk.destroy(); } };
+    panel("p-3d", h("div", { class: "sec-head" }, h("h2", {}, "Putar, lalu coba posisinya"), h("p", {}, "Pilih contoh postur atau atur sudutnya sendiri untuk melihat bagian mana yang berubah.")), hero3d.el),
+    panel("p-brk", brk.el),
+    panel("p-honest",
+      h("div", { class: "honest" }, h("div", {}, h("h2", {}, "Yang kami baca, dan yang tidak"), h("p", {}, t("privacy.short")), h("p", {}, h("a", { href: "#/privasi" }, "Baca pemberitahuan privasi"))),
+        h("ul", { class: "analyzed" }, analyzed.map(([a, b]) => h("li", {}, h("strong", {}, a), h("span", { class: "muted" }, b)))))),
+    panel("p-ask",
+      h("div", { class: "asks" }, h("h2", {}, "Yang sering ditanyakan"),
+        h("div", {}, faqs.map(([q, a]) => h("details", { class: "faq" }, h("summary", {}, h("span", {}, q), h("span", { class: "plus", "aria-hidden": "true" })), h("p", { class: "faq-a" }, a))))),
+      h("p", { class: "fineprint" }, t("disclaimer")))
+  ), destroy() { hero3d.destroy(); preview.destroy(); brk.destroy(); } };
   return home;
 }
 /* ------------------------------ Riwayat ------------------------------ */

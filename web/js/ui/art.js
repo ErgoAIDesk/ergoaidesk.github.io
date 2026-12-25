@@ -13,14 +13,14 @@ const blend = (A, B, t) => { const o = {}; for (const k in A) o[k] = Array.isArr
 const FOCUS = { head: "hd", elbow: "el", trunk: "sh", knee: "kn", hip: "hip" };
 
 const markup = (desk) => `<svg viewBox="0 0 380 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-${desk ? `<g class="a-plant"><path class="a-leaf" d="M343 142c-6-24-24-30-30-30 0 20 12 30 30 30z"/><path class="a-leaf l2" d="M343 142c0-28 18-38 26-40 2 24-8 38-26 40z"/><path class="a-leaf l3" d="M343 144c-10-20-6-42 1-54 10 14 12 36-1 54z"/><path class="a-pot" d="M327 142h32q-1 32-16 32t-16-32z"/></g>` : ""}
-<g class="a-chair"><path d="M97 122q-13 44 2 88" fill="none" stroke-width="17" stroke-linecap="round"/><path d="M100 225h76" stroke-width="18" stroke-linecap="round"/><path d="M138 232v32M108 278q2-14 30-14t30 14" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
-${desk ? `<g class="a-desk"><path class="leg" d="M212 184l-6 94M346 184l8 94" stroke-width="8" stroke-linecap="round"/><rect x="188" y="173" width="182" height="13" rx="6.5"/></g>
-<g class="a-screen"><path class="a-stand" d="M286 171h34M303 171v-36" stroke-width="7" stroke-linecap="round" fill="none"/><path class="a-beam" d="M286 74L176 66v44l110 18z"/><rect class="a-mon" x="286" y="54" width="13" height="90" rx="6.5"/></g><rect class="a-kb" x="198" y="166" width="46" height="7" rx="3.5"/><g class="a-mug"><path d="M255 152h20v15q0 6-6 6h-8q-6 0-6-6z"/><path class="ear" d="M275 156q8 0 8 6t-8 6" fill="none" stroke-width="3.5"/><path class="steam" d="M261 146q-4-6 0-11t0-10M269 146q-4-6 0-11t0-10" fill="none" stroke-width="2.4" stroke-linecap="round"/></g>` : ""}
-<g class="a-man"><path class="p-leg" fill="none" stroke-width="31"/><path class="p-shin" fill="none" stroke-width="23"/><path class="p-shoe" fill="none" stroke-width="15"/>
-<path class="p-neck" fill="none" stroke-width="16"/><path class="p-body" fill="none" stroke-width="52"/>
-<g class="p-head"><path class="hair back" d="M-27 2C-32-26-10-37 8-33c14 3 20 12 18 18-8-5-18-5-26-2-3 9-6 17-7 27-11 1-19-2-20-8z"/><circle r="24.5" class="skin"/><path class="hair" d="M-25 6C-33-22-14-36 6-33c13 2 20 10 19 17-9-4-19-4-27 0-2 7-4 13-8 18-5-1-9 0-15 4z"/><circle class="skin" cx="-6" cy="4" r="5.4"/><path class="eye" d="M10 0q3 2.600 6 0" fill="none"/><circle class="eye-o" cx="13" cy="0" r="2.7"/><circle class="cheek" cx="8" cy="9" r="4.200"/><path class="mouth" d="M12 12q4 3 8 0" fill="none"/></g>
-<path class="p-arm" fill="none" stroke-width="20"/><path class="p-fore" fill="none" stroke-width="16"/><circle class="p-hand skin" r="8.500"/></g>
+<path class="a-ground" d="M40 280h320" stroke-width="3" stroke-linecap="round"/>
+<g class="a-chair"><path d="M138 232v30" stroke-width="8" stroke-linecap="round"/><path class="base" d="M106 274l32-10 32 10" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle class="wheel" cx="106" cy="275" r="5"/><circle class="wheel" cx="170" cy="275" r="5"/><path class="back" d="M99 118q-9 46 3 92" fill="none" stroke-width="12" stroke-linecap="round"/><path class="back" d="M102 226h76" stroke-width="14" stroke-linecap="round"/></g>
+${desk ? `<g class="a-desk"><path class="leg" d="M216 184v94M352 184v94" stroke-width="6" stroke-linecap="round"/><rect x="190" y="174" width="178" height="10" rx="3"/></g>
+<g class="a-screen"><path class="a-stand" d="M288 172h32M304 172v-36" stroke-width="6" stroke-linecap="round" fill="none"/><rect class="a-mon" x="290" y="54" width="9" height="88" rx="4"/></g><rect class="a-kb" x="200" y="168" width="44" height="5" rx="2.5"/><g class="a-plant"><path class="a-leaf" d="M344 148c-3-20-14-28-20-31 0 16 6 27 20 31z"/><path class="a-leaf l2" d="M344 148c1-22 12-31 18-34 2 18-4 30-18 34z"/><path class="a-pot" d="M333 148h22l-3 25h-16z"/></g>` : ""}
+<g class="a-man"><path class="p-leg" fill="none" stroke-width="27"/><path class="p-shin" fill="none" stroke-width="20"/><path class="p-shoe" fill="none" stroke-width="12"/>
+<path class="p-neck" fill="none" stroke-width="14"/><path class="p-body" fill="none" stroke-width="44"/>
+<g class="p-head"><ellipse class="skin" rx="17.500" ry="20.500"/><path class="skin" d="M16-1q7 5 1 8z"/><path class="hair" d="M-18 8C-25-14-14-28 3-27c12 1 18 8 16 15-8-3-15-3-21-1-1 6-3 9-5 12-3-2-6 0-5 4 0 3-2 5-6 5z"/></g>
+<path class="p-arm" fill="none" stroke-width="17"/><path class="p-fore" fill="none" stroke-width="13"/><circle class="p-hand skin" r="7.500"/></g>
 <g class="a-sk"><path class="sk-l" fill="none"/>${"<circle class=\"sk-j\" r=\"4.6\"/>".repeat(7)}</g><circle class="a-ping" r="13"/></svg>`;
 
 /** Tokoh yang bisa dipose. opt: { desk, skeleton, focus, t } */
@@ -37,7 +37,6 @@ export function Figure({ desk = true, skeleton = true, focus = null, t = 1, cls 
     q(".p-hand").setAttribute("transform", `translate(${P(p.wr)})`);
     sk.setAttribute("d", `M${P(p.hd)}L${P(p.sh)}L${P(p.hip)}L${P(p.kn)}L${P(p.an)}M${P(p.sh)}L${P(p.el)}L${P(p.wr)}`);
     [p.hd, p.sh, p.hip, p.kn, p.an, p.el, p.wr].forEach((a, i) => J[i].setAttribute("transform", `translate(${P(a)})`));
-    q(".mouth").setAttribute("d", `M11 ${(13 - good * 1.5).toFixed(1)}q4.500 ${(-2.5 + good * 7).toFixed(1)} 9 0`);
     if (scr) scr.setAttribute("transform", `translate(0 ${p.scr.toFixed(1)})`);
     if (focus) ping.setAttribute("transform", focus === "monitor" ? "translate(291 100)" : `translate(${P(p[FOCUS[focus]] || p.sh)})`);
     el.style.setProperty("--good", good.toFixed(3)); el.classList.toggle("good", good > 0.72);
@@ -62,12 +61,13 @@ export function Figure({ desk = true, skeleton = true, focus = null, t = 1, cls 
       return api;
     }
   };
+  api.pose = (k) => blend(POSE.slouch, POSE.upright, k);
   api.set(t); return api;
 }
 
 const SPOT = {
   history: `<path class="s-soft" d="M20 150h200"/><rect class="s-bar b1" x="38" y="96" width="26" height="54" rx="8"/><rect class="s-bar b2" x="78" y="74" width="26" height="76" rx="8"/><rect class="s-bar b3" x="118" y="52" width="26" height="98" rx="8"/><rect class="s-bar b4" x="158" y="28" width="26" height="122" rx="8"/><path class="s-line" d="M50 84L90 60 130 40 172 16"/><g class="s-float"><circle class="s-white" cx="204" cy="104" r="30"/><path class="s-ink" d="M204 86v19l12 8"/></g>`,
-  profile: `<g class="s-float"><rect class="s-white" x="40" y="26" width="150" height="112" rx="20"/><circle class="s-fill" cx="82" cy="70" r="20"/><path class="s-fill" d="M52 122c2-34 58-34 60 0z"/><path class="s-ink" d="M130 62h40M130 82h40M130 102h24"/></g><g class="s-spin"><circle class="s-sun" cx="200" cy="124" r="22"/><path class="s-ray" d="M200 90v-9M200 158v9M166 124h-9M234 124h9M176 100l-6-6M224 148l6 6M224 100l6-6M176 148l-6 6"/></g>`,
+  profile: `<g class="s-float"><rect class="s-white" x="40" y="26" width="150" height="112" rx="20"/><circle class="s-fill" cx="82" cy="70" r="20"/><path class="s-fill" d="M52 122c2-34 58-34 60 0z"/><path class="s-ink" d="M130 62h40M130 82h40M130 102h24"/></g>`,
   privacy: `<g class="s-float"><path class="s-fill" d="M120 12l68 24v48c0 40-32 62-68 76-36-14-68-36-68-76V36z"/><path class="s-check" d="M90 86l22 22 40-44"/></g><circle class="s-orb" cx="36" cy="120" r="9"/><circle class="s-orb o2" cx="214" cy="46" r="12"/>`
 };
 export function spot(name) { const el = h("div", { class: "art spot", "aria-hidden": "true" }); el.innerHTML = `<svg viewBox="0 0 250 176" focusable="false">${SPOT[name]}</svg>`; return el; }
@@ -85,30 +85,33 @@ export function eduArt(topic) {
   return Figure({ ...EDU[topic], skeleton: topic === "Dasar" }).el;
 }
 
-/* ---------- ruangan: pembuka beranda dan layar masuk ---------- */
-const CAT = `<svg viewBox="0 0 150 84" aria-hidden="true" focusable="false"><path class="c-tail" d="M22 66q-20-2-14-18t18-4" fill="none" stroke-width="9" stroke-linecap="round"/><path class="c-body" d="M18 76q-6-40 38-42 44-2 60 42z"/><path class="c-spot" d="M40 38q16-8 32-2-4 16-18 16t-14-14z"/><g class="c-head"><path class="c-body" d="M88 34l2-20 13 9q8-2 16 0l13-9 2 20q6 26-22 27-28-1-24-27z"/><path class="c-in" d="M93 22l6 5-5 5zM129 22l-6 5 5 5z"/><path class="c-shut" d="M98 42q4 4 8 0M116 42q4 4 8 0" fill="none"/><g class="c-open"><circle cx="102" cy="41" r="3"/><circle cx="120" cy="41" r="3"/></g><path class="c-nose" d="M108.500 47h5l-2.500 3z"/><path class="c-shut m" d="M106 53q2.500 2.500 5 0 2.500 2.500 5 0" fill="none"/></g></svg>`;
-const WINDOW = `<svg viewBox="0 0 260 250" aria-hidden="true" focusable="false"><defs><clipPath id="win"><path d="M20 236V118a110 104 0 0 1 220 0v118z"/></clipPath></defs><g clip-path="url(#win)"><rect class="w-sky" width="260" height="250"/><circle class="w-sun" cx="176" cy="92" r="30"/><g class="w-stars"><circle cx="70" cy="66" r="2.500"/><circle cx="112" cy="46" r="2"/><circle cx="98" cy="104" r="2"/><circle cx="214" cy="140" r="2"/><circle cx="56" cy="128" r="2"/></g><g class="w-cloud"><ellipse cx="82" cy="112" rx="34" ry="13"/><ellipse cx="98" cy="102" rx="20" ry="15"/></g><path class="w-hill" d="M0 200q60-52 130-18t140-26v100H0z"/><path class="w-hill h2" d="M0 224q90-40 150-8t120-6v50H0z"/></g><path class="w-frame" d="M20 236V118a110 104 0 0 1 220 0v118zM130 16v220M22 138h216" fill="none"/><path class="w-sill" d="M8 238h244"/></svg>`;
+/* ---------- pratinjau: contoh pembacaan postur (beranda dan layar masuk) ---------- */
+const deg = (r) => Math.round((r * 180) / Math.PI);
+const angleAt = (a, b, c) => deg(Math.acos(Math.max(-1, Math.min(1, ((a[0] - b[0]) * (c[0] - b[0]) + (a[1] - b[1]) * (c[1] - b[1])) / (Math.hypot(a[0] - b[0], a[1] - b[1]) * Math.hypot(c[0] - b[0], c[1] - b[1]))))));
+const leanOf = (from, to) => Math.abs(deg(Math.atan2(to[0] - from[0], from[1] - to[1])));
 
-/** Ruang kerja yang tenang: jendela, lampu, kucing, dan tokoh yang duduknya bisa diluruskan. */
-export function Room({ slider = true } = {}) {
-  const fig = Figure({ t: 0, cls: "room-fig" }), part = (cls, svg) => { const e = h("div", { class: cls, "aria-hidden": "true" }); e.innerHTML = svg; return e; };
-  const cat = part("room-cat", CAT);
-  const el = h("div", { class: "room" }, h("div", { class: "room-floor", "aria-hidden": "true" }), part("room-win", WINDOW),
-    part("room-lamp", `<svg viewBox="0 0 90 150" focusable="false"><path class="l-cord" d="M45 0v96"/><path class="l-shade" d="M45 90q32 2 38 40H7q6-38 38-40z"/><path class="l-bulb" d="M33 131a12 10 0 0 0 24 0z"/></svg>`), fig.el, cat);
-  const set = (v) => { fig.set(v); el.classList.toggle("awake", v > 0.72); };
-  let raf = 0, moved = false;
-  if (slider) {
-    const inp = h("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Luruskan duduknya", oninput: () => { moved = true; cancelAnimationFrame(raf); set(inp.value / 100); } });
-    el.append(h("label", { class: "room-slide" }, h("span", {}, "Geser untuk meluruskan duduknya"), inp));
-    if (reduced()) { inp.value = "100"; set(1); }
-    else {   // sekali di awal: tokoh menegakkan diri, lalu menunggu disentuh
-      const t0 = performance.now() + 900, step = (now) => {
-        if (moved) return; const k = Math.max(0, Math.min(1, (now - t0) / 1500)), e = k * k * (3 - 2 * k); set(e); inp.value = String(Math.round(e * 100));
-        if (k < 1) raf = requestAnimationFrame(step);
-      }; raf = requestAnimationFrame(step);
-    }
-  } else { fig.loop(); el.classList.add("awake"); }
-  return { el, destroy() { cancelAnimationFrame(raf); } };
+/** Tokoh dengan label sudut yang ikut berubah. Angkanya dihitung dari gambar ini saja, sebagai contoh tampilan. */
+export function Preview() {
+  const fig = Figure({ t: 0 }), tag = (n) => { const v = h("strong", {}, "0°"); return { n, v, el: h("span", { class: "pv-tag" }, h("span", {}, n), v) }; };
+  const T = { head: tag("Kepala"), trunk: tag("Punggung"), elbow: tag("Siku") };
+  const btns = ["Membungkuk", "Netral"].map((x, i) => h("button", { type: "button", class: "pv-btn", "aria-pressed": "false", onclick: () => { auto = false; go(i); } }, x));
+  const el = h("div", { class: "preview" }, h("div", { class: "pv-stage" }, fig.el, T.head.el, T.trunk.el, T.elbow.el),
+    h("div", { class: "pv-bar" }, h("div", { class: "pv-seg", role: "group", "aria-label": "Contoh postur" }, btns), h("span", { class: "pv-note" }, "Contoh tampilan")));
+  let k = 0, target = 0, raf = 0, auto = true, timer = 0;
+  const put = (t, [x, y], text) => { t.el.style.left = `${(x / 380) * 100}%`; t.el.style.top = `${(y / 290) * 100}%`; if (t.v.textContent !== text) t.v.textContent = text; };
+  function draw() {
+    fig.set(k); const p = fig.pose(k); el.classList.toggle("good", k > 0.72);
+    put(T.head, [p.hd[0] + 30, p.hd[1] - 26], `${leanOf(p.sh, p.hd)}°`); put(T.trunk, [p.sh[0] - 42, (p.sh[1] + p.hip[1]) / 2], `${leanOf(p.hip, p.sh)}°`); put(T.elbow, [p.el[0] + 26, p.el[1] + 26], `${angleAt(p.sh, p.el, p.wr)}°`);
+  }
+  function go(i) {
+    target = i; btns.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i))); cancelAnimationFrame(raf);
+    if (reduced()) { k = target; draw(); return; }
+    const from = k, t0 = performance.now(), step = (now) => { const x = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - x, 4); k = from + (target - from) * e; draw(); if (x < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  }
+  draw(); go(0);
+  if (reduced()) go(1); else { timer = setTimeout(() => auto && go(1), 1100); }
+  return { el, destroy() { cancelAnimationFrame(raf); clearTimeout(timer); } };
 }
 
 /* ---------- beranda: jeda 30 detik ---------- */

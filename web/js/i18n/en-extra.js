@@ -1,5 +1,13 @@
 // Tambahan terjemahan tulisan tangan (elemen statis di index.html, pemilih bahasa, label berbentuk "Label: —").
 export const EXTRA_PAIRS = [
+  ["Kenali posisi duduk Anda saat bekerja", "See how you sit while you work"],
+  ["Arahkan kamera dari samping, atau unggah foto. Ergo AI Desk membaca sudut tubuh Anda dan menunjukkan apa yang bisa disesuaikan.", "Point the camera from the side, or upload a photo. Ergo AI Desk reads your body angles and shows what you could adjust."],
+  ["Contoh tampilan", "Example view"],
+  ["Netral", "Neutral"],
+  ["Membungkuk", "Slouched"],
+  ["Punggung", "Back"],
+  ["Kepala", "Head"],
+  ["Siku", "Elbow"],
   ["kepala dan leher", "head and neck"], ["• kepala dan leher", "• head and neck"], ["Kepala dan leher", "Head and neck"],
   ["Mode tamu: hasil hilang saat aplikasi ditutup.", "Guest mode: results disappear when the app is closed."],
   ["Luruskan duduknya", "Straighten the posture"],

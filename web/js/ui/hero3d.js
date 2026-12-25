@@ -88,8 +88,8 @@ function scene(p) {
   poly([[93.5, 92, -26], [93.5, 92, 26], [93.5, 116, 26], [93.5, 116, -26]], "rgba(120,175,215,.6)", null);
   // kursi
   const seat = 46;
-  poly([[-20, seat, -23], [22, seat, -23], [22, seat, 23], [-20, seat, 23]], "rgba(246,178,148,.7)", "rgba(255,255,255,.55)");
-  poly([[-22, seat, -21], [-26, seat + 52, -21], [-26, seat + 52, 21], [-22, seat, 21]], "rgba(246,178,148,.55)", "rgba(255,255,255,.5)");
+  poly([[-20, seat, -23], [22, seat, -23], [22, seat, 23], [-20, seat, 23]], "rgba(255,255,255,.34)", "rgba(255,255,255,.55)");
+  poly([[-22, seat, -21], [-26, seat + 52, -21], [-26, seat + 52, 21], [-22, seat, 21]], "rgba(255,255,255,.26)", "rgba(255,255,255,.5)");
   line([0, 0, 0], [0, seat, 0], 3, "rgba(255,255,255,.5)");
   for (let i = 0; i < 5; i++) { const a = rad(72 * i + 18); line([0, 2, 0], [24 * Math.cos(a), 2, 24 * Math.sin(a)], 2.4, "rgba(255,255,255,.45)"); }
   // badan (volume tembus pandang)
@@ -175,7 +175,7 @@ export function Hero3D() {
     const near = (st.yaw > 90 || st.yaw < -90) ? b.R : b.L;
     const labels = [["elbow", near.E], ["hip", [b.P[0], b.P[1], near.Sh[2]]], ["knee", near.K], ["trunk", [(b.P[0] + b.S[0]) / 2, (b.P[1] + b.S[1]) / 2, 0]], ["neck", [(b.S[0] + b.H[0]) / 2, (b.S[1] + b.H[1]) / 2, 0]]];
     const fs = Math.max(11, Math.min(14, W / 30));
-    ctx.font = `700 ${fs}px Nunito, system-ui, sans-serif`; ctx.textBaseline = "middle";
+    ctx.font = `700 ${fs}px Figtree, system-ui, sans-serif`; ctx.textBaseline = "middle";
     const boxes = labels.map(([id, pt]) => {
       const q = proj(pt), status = statusOf(id, st.p[id]);
       const text = `${tr(POSE_LABELS[id])} ${Math.round(st.p[id])}° ${status === "sesuai" ? "✓" : "!"}`;

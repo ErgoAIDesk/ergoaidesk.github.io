@@ -14,8 +14,8 @@
 - Terjemahan Inggris ditulis mesin dan **belum ditinjau penutur asli** maupun ahli ergonomi. Istilah teknis perlu ditinjau sebelum dipakai resmi.
 - Uji otomatis memeriksa kelengkapan kunci dan jumlah placeholder, bukan ketepatan makna.
 
-## Tampilan "meja kerja di pagi hari"
-- `css/app.css` ditulis ulang sebagai satu berkas tanpa lapisan timpa-menimpa. Semua warna adalah variabel di bagian atas: terang = putih dan biru langit lembut, gelap = biru senja dengan lampu menyala. Persik hanya untuk ajakan utama, hijau/jingga/merah hanya untuk status.
-- Huruf (di `web/fonts`, lisensi SIL OFL): Fredoka untuk judul, Nunito untuk isi.
-- Gambar di `js/ui/art.js` adalah SVG asli. `Room()` = ruangan pembuka (jendela, lampu, kucing, tokoh yang duduknya diluruskan dengan penggeser). Hanya hiasan, bukan hasil ukur.
-- Mode terang/gelap dan bahasa: tombol melayang, Profil, atau **Alt+D**. Gerak berhenti bila perangkat memakai "kurangi gerak".
+## Tampilan dan gerak
+- `css/app.css`: semua warna adalah variabel di bagian atas. Terang = putih dan biru; gelap = biru tua. Warna lain hanya untuk status. Huruf: Figtree (`web/fonts`, SIL OFL).
+- `js/ui/art.js`: ilustrasi SVG asli. `Preview()` menampilkan contoh pembacaan sudut; angkanya dihitung dari gambar, bukan dari pengguna.
+- `js/ui/fx.js`: di beranda setiap `.panel` menempel (sticky) lalu tertutup panel berikutnya; di semua halaman isi muncul saat masuk layar dan menghilang saat keluar, ke dua arah. Mati bila perangkat memakai "kurangi gerak", dan tidak dipakai pada layar kamera.
+- Mode dan bahasa: tombol melayang, Profil, atau **Alt+D**.

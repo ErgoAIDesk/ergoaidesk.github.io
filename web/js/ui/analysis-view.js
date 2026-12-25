@@ -604,7 +604,7 @@ export function AnalysisView(app) {
     ctx.save(); ctx.strokeStyle = "#facc15"; ctx.fillStyle = "#facc15"; ctx.lineWidth = 2.5 * S; ctx.setLineDash([8 * S, 5 * S]);
     if (pts.length === 2) { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke(); }
     ctx.setLineDash([]); for (const q of pts) { ctx.beginPath(); ctx.arc(q.x, q.y, 5 * S, 0, 7); ctx.fill(); }
-    if (pts.length === 2) { ctx.font = `${600} ${13 * S}px Nunito, system-ui`; ctx.fillText(`garis acuan ${rollFromLine(pts[0], pts[1]).toFixed(1)}°`, Math.min(pts[0].x, pts[1].x) + 6 * S, Math.min(pts[0].y, pts[1].y) - 8 * S); }
+    if (pts.length === 2) { ctx.font = `${600} ${13 * S}px Figtree, system-ui`; ctx.fillText(`garis acuan ${rollFromLine(pts[0], pts[1]).toFixed(1)}°`, Math.min(pts[0].x, pts[1].x) + 6 * S, Math.min(pts[0].y, pts[1].y) - 8 * S); }
     ctx.restore();
   }
   function redrawStatic() {

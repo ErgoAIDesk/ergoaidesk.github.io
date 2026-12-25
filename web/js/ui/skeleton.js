@@ -28,7 +28,7 @@ function arc(ctx, vertex, a, c, r, color, text, S) {
   ctx.strokeStyle = color; ctx.lineWidth = 2.2 * S; ctx.lineCap = "round";
   ctx.beginPath(); ctx.arc(vertex.x, vertex.y, r, a1, a1 + d, d < 0); ctx.stroke();
   const am = a1 + d / 2, lx = vertex.x + Math.cos(am) * (r + 22 * S), ly = vertex.y + Math.sin(am) * (r + 22 * S);
-  ctx.font = `600 ${Math.round(13 * S)}px Nunito, system-ui, sans-serif`;
+  ctx.font = `600 ${Math.round(13 * S)}px Figtree, system-ui, sans-serif`;
   const w = ctx.measureText(tr(text)).width + 12 * S, h = 20 * S;
   ctx.fillStyle = "rgba(30,54,77,.82)"; roundRect(ctx, lx - w / 2, ly - h / 2, w, h, 6 * S); ctx.fill();
   ctx.strokeStyle = color; ctx.lineWidth = 1.2 * S; ctx.stroke();
@@ -50,7 +50,7 @@ function drawBox(ctx, W, H, S, pts, label) {
   ctx.save();
   ctx.strokeStyle = COLORS.box; ctx.lineWidth = 1.6 * S; ctx.setLineDash([7 * S, 5 * S]);
   roundRect(ctx, x0, y0, x1 - x0, y1 - y0, 12 * S); ctx.stroke(); ctx.setLineDash([]);
-  ctx.font = `600 ${Math.round(13 * S)}px Nunito, system-ui, sans-serif`;
+  ctx.font = `600 ${Math.round(13 * S)}px Figtree, system-ui, sans-serif`;
   const tw = ctx.measureText(tr(label)).width + 20 * S;
   ctx.fillStyle = COLORS.box; roundRect(ctx, x0 + 2 * S, y0 - 11 * S, tw, 22 * S, 7 * S); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(tr(label), x0 + 12 * S, y0 + 0.5 * S);
@@ -59,7 +59,7 @@ function drawBox(ctx, W, H, S, pts, label) {
 
 function chip(ctx, x, y, text, color, S) {
   ctx.save();
-  ctx.font = `600 ${Math.round(12 * S)}px Nunito, system-ui, sans-serif`;
+  ctx.font = `600 ${Math.round(12 * S)}px Figtree, system-ui, sans-serif`;
   const w = ctx.measureText(tr(text)).width + 12 * S, h = 19 * S;
   ctx.fillStyle = "rgba(30,54,77,.85)"; roundRect(ctx, x - w / 2, y - h / 2, w, h, 6 * S); ctx.fill();
   ctx.strokeStyle = color; ctx.lineWidth = 1.2 * S; ctx.stroke();
@@ -70,7 +70,7 @@ function chip(ctx, x, y, text, color, S) {
 /** Lapisan keterangan: bagian tubuh yang tidak terlihat (kiri atas) dan label tampak (kiri bawah). */
 function drawNotes(ctx, W, H, S, opts) {
   ctx.save();
-  ctx.font = `600 ${Math.round(11.5 * S)}px Nunito, system-ui, sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.font = `600 ${Math.round(11.5 * S)}px Figtree, system-ui, sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
   if (opts.missing?.length) {
     const head = tr("Tidak terlihat / tidak dapat dianalisis:");
     const lines = [head, ...opts.missing.slice(0, 5).map((m) => `• ${tr(m)}`), ...(opts.missing.length > 5 ? [tr(`• +${opts.missing.length - 5} lainnya`)] : [])];
@@ -107,7 +107,7 @@ function drawSuperior(ctx, W, H, S, frame, opts) {
     // sumbu kamera (garis mendatar) dan sumbu tegak lurus (arah depan–belakang badan bila kamera sejajar meja)
     ctx.save(); ctx.strokeStyle = COLORS.eye; ctx.lineWidth = 1.2 * S; ctx.setLineDash([3 * S, 5 * S]);
     ctx.beginPath(); ctx.moveTo(0, mid.y); ctx.lineTo(W, mid.y); ctx.moveTo(mid.x, 0); ctx.lineTo(mid.x, H); ctx.stroke(); ctx.setLineDash([]);
-    ctx.font = `500 ${Math.round(11 * S)}px Nunito, system-ui, sans-serif`; ctx.fillStyle = "rgba(187,247,208,.85)"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.font = `500 ${Math.round(11 * S)}px Figtree, system-ui, sans-serif`; ctx.fillStyle = "rgba(187,247,208,.85)"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
     ctx.fillText(tr("sumbu kamera"), 8 * S, mid.y - 3 * S); ctx.restore();
   }
 
@@ -174,7 +174,7 @@ export function drawPose(ctx, W, H, frame, opts = {}) {
   } else paintBackground(ctx, W, H);
 
   if (opts.simulated) {
-    ctx.save(); ctx.font = `700 ${Math.round(12 * S)}px Nunito, system-ui, sans-serif`; ctx.fillStyle = "#ffd0a3"; ctx.textAlign = "right"; ctx.textBaseline = "top";
+    ctx.save(); ctx.font = `700 ${Math.round(12 * S)}px Figtree, system-ui, sans-serif`; ctx.fillStyle = "#ffd0a3"; ctx.textAlign = "right"; ctx.textBaseline = "top";
     ctx.fillText(tr("SIMULASI — BUKAN DATA PENGGUNA"), W - 10 * S, 10 * S); ctx.restore();
   }
   if (!frame) { drawNotes(ctx, W, H, S, opts); return; }
@@ -195,7 +195,7 @@ export function drawPose(ctx, W, H, frame, opts = {}) {
     const ey = P(LM.ear[side]).y;
     ctx.save(); ctx.strokeStyle = COLORS.eye; ctx.lineWidth = 1.2 * S; ctx.setLineDash([2 * S, 4 * S]);
     ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(W, ey); ctx.stroke(); ctx.setLineDash([]);
-    ctx.font = `500 ${Math.round(11 * S)}px Nunito, system-ui, sans-serif`; ctx.fillStyle = "rgba(187,247,208,.85)"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.font = `500 ${Math.round(11 * S)}px Figtree, system-ui, sans-serif`; ctx.fillStyle = "rgba(187,247,208,.85)"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
     ctx.fillText(tr("tinggi mata (perkiraan)"), 8 * S, ey - 3 * S); ctx.restore();
   }
 

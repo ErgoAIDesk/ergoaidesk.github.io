@@ -1,43 +1,53 @@
-// Efek seperlunya: menu bawah menyingkir saat menggulir (ponsel), tombol kembali ke atas, dan konfeti kecil bila semua aspek sesuai.
+// Gerak saat menggulir. Beranda: tiap bagian adalah panel yang naik menutupi panel sebelumnya. Semua halaman: isi muncul saat
+// masuk layar dan menghilang lagi saat keluar, ke dua arah. Mati bila perangkat memakai "kurangi gerak".
 import { setAttr } from "./dom.js";
-const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = () => typeof matchMedia !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ITEMS = [".panel-in > *:not(.honest):not(.asks):not(.h3d):not(.steps):not(.brk)", ".honest > div", ".asks > h2", ".steps > li", ".h3d > *", ".brk > *", ".analyzed > li", ".faq",
+  ".view:not(.analysis):not(.home):not(.auth) > .card", ".view-head > *", ".edu-list > *", ".hlist > *", ".view-sec > *", ".result-grid .card", ".analysis > .card"].join(",");
+let io = null, panels = [];
 
 /** Dipanggil setelah setiap halaman dirender. */
 export function scan(main) {
-  const st = main?.querySelector(".stats"); if (!st) return;
-  const n = (k) => Number(st.querySelector(`.st-${k} .stat-n`)?.textContent ?? 0);
-  if (n("sesuai") > 0 && n("perlu_diperhatikan") === 0 && n("belum_dapat_dinilai") === 0) setTimeout(confetti, 450);
+  io?.disconnect(); io = null; panels = [];
+  if (!main) return;
+  panels = [...main.querySelectorAll(".panel")]; layout();
+  if (reduced() || typeof IntersectionObserver !== "function") return;
+  io = new IntersectionObserver((es) => {
+    let n = 0;
+    for (const e of es) {
+      const c = e.target.classList;
+      if (e.isIntersecting) { e.target.style.setProperty("--d", `${Math.min(n++, 6) * 65}ms`); c.add("in"); }
+      else { e.target.style.setProperty("--d", "0ms"); c.toggle("above", e.boundingClientRect.top < 0); c.remove("in"); }
+    }
+  }, { rootMargin: "-5% 0px -7% 0px" });
+  main.querySelectorAll(ITEMS).forEach((el) => { if (el.closest(".stage")) return; el.classList.add("pop"); io.observe(el); });
 }
-/* ---------- konfeti (kanvas sekali pakai) ---------- */
-export function confetti() {
-  if (reduced() || document.getElementById("confetti")) return;
-  const cv = document.createElement("canvas"); cv.id = "confetti"; cv.setAttribute("aria-hidden", "true");
-  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
-  cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60";
-  document.body.append(cv); const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
-  const cols = ["#8fc1e3", "#3b74a8", "#f4a988", "#f8dc9a", "#8cc3a3"];
-  const ps = Array.from({ length: 90 }, () => ({ x: W / 2 + (Math.random() - .5) * 120, y: H * .32, vx: (Math.random() - .5) * 12, vy: -Math.random() * 11 - 3, w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[(Math.random() * cols.length) | 0] }));
-  let t0 = 0;
-  const frame = (t) => {
-    t0 ||= t; const k = (t - t0) / 2200; ctx.clearRect(0, 0, W, H);
-    for (const p of ps) { p.vy += .32; p.vx *= .992; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k * k); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }
-    if (k < 1) requestAnimationFrame(frame); else cv.remove();
-  };
-  requestAnimationFrame(frame);
+
+const dock = () => (innerWidth < 960 ? 70 : 0), head = () => document.querySelector(".topbar")?.offsetHeight ?? 0;
+/** Panel yang lebih tinggi dari layar baru menempel setelah bagian bawahnya terlihat, sehingga semua isinya sempat terbaca. */
+function layout() {
+  const H = head(), room = innerHeight - dock();
+  for (const p of panels) p.style.top = `${Math.min(H, room - p.offsetHeight)}px`;
+  paint();
+}
+function paint() {
+  if (reduced()) return; const room = innerHeight - dock(), H = head();
+  panels.forEach((p, i) => { const nx = panels[i + 1]; if (nx) p.style.setProperty("--k", Math.max(0, Math.min(1, 1 - (nx.getBoundingClientRect().top - H) / (room - H))).toFixed(3)); });
 }
 
 export function initFx() {
   if (document.body.dataset.fx) return; document.body.dataset.fx = "1";
   const top = document.createElement("button"); top.id = "to-top"; top.type = "button"; setAttr(top, "title", "Kembali ke atas"); setAttr(top, "aria-label", "Kembali ke atas");
-  top.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg>';
+  top.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg>';
   top.addEventListener("click", () => scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" })); document.body.append(top);
   let last = scrollY, tick = false;
   const update = () => {
     tick = false; const y = scrollY, dy = y - last;
-    top.classList.toggle("show", y > 700); document.body.classList.toggle("scrolled", y > 8);
+    top.classList.toggle("show", y > 700); document.body.classList.toggle("scrolled", y > 8); if (panels.length) paint();
     if (Math.abs(dy) > 6) { document.body.classList.toggle("nav-hide", dy > 0 && y > 140 && innerWidth < 960); last = y; }
   };
   addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", layout); if (typeof ResizeObserver === "function") new ResizeObserver(() => panels.length && layout()).observe(document.getElementById("main"));
   addEventListener("hashchange", () => { last = 0; document.body.classList.remove("nav-hide"); });
   update();
 }
