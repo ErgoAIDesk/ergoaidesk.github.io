@@ -74,22 +74,30 @@ export class YoloPoseProvider {
   /** Lupakan orang yang sedang dilacak. */
   reset() { this.track = null; this.feet = null; }
 
-  async init() {
-    if (this.ready) return;
-    if (!this.call) {
+  /** Siap membaca foto tanpa mengunduh lagi? */
+  get photoReady() { return !!this.call && this.have.has(this.model === "n" ? "n" : "s"); }
+  /** Unduh model lebih awal (tanpa menjalankannya) selagi pengguna memilih foto atau menyiapkan kamera. */
+  async warm() {
+    if (globalThis.navigator?.connection?.saveData) return;
+    await this._open(); await this.call({ type: "prefetch", model: this.base }); if (this.model === "auto" && this.call) await this.call({ type: "prefetch", model: "s" });
+  }
+  _open() { return this.call ? Promise.resolve() : (this.opening ||= this._start().finally(() => { this.opening = null; })); }
+  async _start() {
       try { this.call = await openWorker(); }
       catch {   // peramban tanpa module worker: jalankan di utas utama
         const core = await import("./yolo-core.js");
         this.call = (m) => (m.type === "load" ? core.load(m.model, m.kind) : m.type === "prefetch" ? core.prefetch(m.model).then(() => {}) : m.type === "probe" ? core.probe(m.model) : core.infer(m.model, m.rgba, m.w, m.h, m.minScore));
       }
       this.backend = "wasm"; this.have = new Set(); this._speed();
-    }
-    await this._ensure(this.base); if (this.backend === "wasm" && !this.gpuTried) { this.gpuTried = true; this._gpu(this.base).catch(() => { /* tetap memakai CPU */ }); }
+  }
+  async init() {
+    if (this.ready) return;
+    await this._open(); await this._ensure(this.base); if (this.backend === "wasm" && !this.gpuTried) { this.gpuTried = true; this._gpu(this.base).catch(() => { /* tetap memakai CPU */ }); }
   }
   /** Pastikan satu ukuran model siap. Unduhan tidak menahan pembacaan yang sedang berjalan. */
   async _ensure(size) {
     if (this.have.has(size)) return;
-    const call = this.call; await call({ type: "prefetch", model: size }); await call({ type: "load", model: size, kind: this.backend }); if (this.call === call) this.have.add(size);
+    const call = this.call; await call({ type: "prefetch", model: size }); await call({ type: "load", model: size, kind: this.backend }); if (this.call === call) this.have.add(size); else return this._ensure(size);   // mesin sempat berganti (CPU ke GPU) selama memuat
   }
   /** Coba GPU di latar; dipakai hanya bila angkanya sama dengan CPU dan lebih cepat. Analisis tidak menunggu proses ini. */
   async _gpu(want) {

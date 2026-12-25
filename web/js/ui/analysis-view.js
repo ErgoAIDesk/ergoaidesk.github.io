@@ -2,7 +2,7 @@
 import { Figure, headArt } from "./art.js";
 import { h, icon, toast } from "./dom.js";
 import { t } from "../i18n/index.js";
-import { getSettings, uid } from "../store.js";
+import { getSettings, getConsent, uid } from "../store.js";
 import { YoloPoseProvider } from "../pose/yolo-provider.js";
 import { DemoPoseProvider } from "../pose/demo-provider.js";
 import { LandmarkSmoother } from "../pose/one-euro.js";
@@ -26,12 +26,8 @@ let currentView = "lateral";   // pilihan tampak bertahan selama aplikasi terbuk
 
 async function getProvider(kind, onStatus) {
   if (kind === "demo") { providers.demo ??= new DemoPoseProvider(); return providers.demo; }
-  if (!providers.mp) {
-    onStatus?.("Memuat model pose… (pertama kali dapat memakan beberapa detik)");
-    const p = new YoloPoseProvider({ model: getSettings().pose });
-    await p.init();
-    providers.mp = p;
-  } else if (!providers.mp.ready) onStatus?.("Memuat model pose… (pertama kali dapat memakan beberapa detik)");
+  providers.mp ??= new YoloPoseProvider({ model: getSettings().pose });
+  if (!providers.mp.ready) onStatus?.("Memuat model pose… Pertama kali perlu mengunduh; lamanya bergantung pada koneksi Anda.");
   providers.mp.setModel(getSettings().pose); await providers.mp.init();
   return providers.mp;
 }
@@ -422,8 +418,9 @@ export function AnalysisView(app) {
     catch (e) { mode = photos.length ? "image" : "error"; setControls(); return showMsg(`Model pose tidak dapat dimuat: ${e.message}`, "error"); }
     providerKind = "mp"; source = "upload";
     const first = photos.length;
+    if (!provider.photoReady) showMsg("Mengunduh model teliti (21 MB). Hanya sekali; setelah itu foto langsung dibaca.", "info");
     for (let i = 0; i < ok.length; i++) {
-      showMsg(`Memproses foto ${i + 1} dari ${ok.length}: ${ok[i].name}…`, "info");
+      if (i || provider.photoReady) showMsg(`Memproses foto ${i + 1} dari ${ok.length}: ${ok[i].name}…`, "info");
       photos.push(await loadPhoto(ok[i]));
     }
     mode = "image"; setControls();
@@ -667,5 +664,6 @@ export function AnalysisView(app) {
   document.addEventListener("visibilitychange", onVis);
 
   renderViewCopy(); setControls(); paintIdle(); renderPhotoPanel(); updateCalUI(); refreshPanel(true);
+  if (getConsent()) { providers.mp ??= new YoloPoseProvider({ model: getSettings().pose }); providers.mp.warm().catch(() => { /* dicoba lagi saat dipakai */ }); }
   return { el: root, destroy() { document.removeEventListener("visibilitychange", onVis); if (sensorListener) window.removeEventListener("deviceorientation", sensorListener); stopStream(); } };
 }
