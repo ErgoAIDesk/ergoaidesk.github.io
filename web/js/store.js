@@ -18,7 +18,7 @@ const read = (k, d) => rd(ls(), k, d);
 const write = (k, v) => wr(ls(), k, v);
 const mem = { token: null };
 
-export const defaultSettings = { lang: "id", theme: "system", saveLocal: true, saveCloud: false, apiBase: "", yolo: "n" };
+export const defaultSettings = { lang: "id", theme: "system", saveLocal: true, saveCloud: false, apiBase: "", pose: "auto" };
 export const getSettings = () => ({ ...defaultSettings, ...read(K.settings, {}) });
 export const setSettings = (patch) => { const s = { ...getSettings(), ...patch }; write(K.settings, s); return s; };
 

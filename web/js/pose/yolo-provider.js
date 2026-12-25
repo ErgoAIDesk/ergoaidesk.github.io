@@ -3,10 +3,14 @@
 //   name, version, isSimulated, init(), detect(source, {isStatic, view}) -> {landmarks[35], width, height} | null, setModel(), reset(), dispose()
 // Titik COCO dipetakan ke indeks 35 titik internal (landmarks.js). Tumit dan ujung kaki tidak dimiliki YOLO: dibaca BlazePose pada orang
 // yang sama (foot.js). Titik yang modelnya tidak tersedia ditandai `unsupported`; yang tidak terlihat diberi keyakinan 0, tidak ditebak.
+import { consensus } from "./consensus.js";
 import { footRoi, wantsFoot, matchFeet, placeFeet } from "./foot.js";
 export const COCO_TO_LM = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
 const NAMES = { n: "YOLO26n-pose", s: "YOLO26s-pose" };
-const PHOTO = 640, LIVE = [640, 512, 416, 320], MIN_SCORE = 0.35;
+// Foto dibaca tiga kali (seluruh gambar, lalu area orangnya) dan digabung. Kamera: [model, ukuran masukan], dari paling teliti ke paling ringan.
+const PHOTO = 640, PASSES = [512, 384], MIN_SCORE = 0.35, MARGIN = 0.4;
+const STEPS = { auto: [["s", 640], ["s", 512], ["s", 416], ["s", 320], ["n", 416], ["n", 320]], s: [["s", 640], ["s", 512], ["s", 416], ["s", 320]], n: [["n", 640], ["n", 512], ["n", 416], ["n", 320]] };
+const START = { auto: 4, s: 2, n: 1 };
 
 /** Orang yang dianalisis: paling besar dan paling yakin (pekerja utama, bukan orang di latar). */
 export function pickPerson(list) {
@@ -29,14 +33,17 @@ export function samePerson(list, box) {
 }
 /** Area di sekitar orang yang dilacak (diperlebar, ikut arah gerak), dibatasi tepi gambar. */
 export function roiOf(box, vel, width, height) {
-  const w = box[2] - box[0], h = box[3] - box[1], m = 0.22 * Math.max(w, h) + 16, cl = (v, hi) => Math.max(0, Math.min(hi, v));
+  const w = box[2] - box[0], h = box[3] - box[1], m = MARGIN * Math.max(w, h) + 16, cl = (v, hi) => Math.max(0, Math.min(hi, v));
   const x0 = cl(box[0] - m + Math.min(0, vel[0]), width), y0 = cl(box[1] - m + Math.min(0, vel[1]), height), x1 = cl(box[2] + m + Math.max(0, vel[0]), width), y1 = cl(box[3] + m + Math.max(0, vel[1]), height);
   return { x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) };
 }
 /** Titik COCO (piksel masukan, sudah diberi bantalan) -> 35 titik ternormalisasi pada gambar asli. */
 export function toLandmarks(kpts, { scale, padX, padY, width, height, feet }) {
   const L = Array.from({ length: 35 }, () => ({ x: 0, y: 0, z: 0, visibility: 0, unsupported: true }));
-  kpts.forEach(([x, y, c], i) => { L[COCO_TO_LM[i]] = { x: (x - padX) / scale / width, y: (y - padY) / scale / height, z: 0, visibility: Math.max(0, Math.min(1, c)) }; });
+  kpts.forEach(([x, y, c, spread, raw], i) => {
+    const l = (L[COCO_TO_LM[i]] = { x: (x - padX) / scale / width, y: (y - padY) / scale / height, z: 0, visibility: Math.max(0, Math.min(1, c)) });
+    if (raw != null && raw - c > 0.05) { l.raw = Math.min(1, raw); l.unsure = true; }   // model yakin, tetapi letaknya berpindah antar pembacaan
+  });
   if (feet) feet.forEach((f, s) => [[29, "heel"], [31, "toe"], [33, "mid"]].forEach(([i, k]) => { const p = f?.[k]; L[i + s] = p ? { x: p[0] / width, y: p[1] / height, z: 0, visibility: Math.max(0, Math.min(1, p[2])) } : { x: L[27 + s].x, y: L[27 + s].y, z: 0, visibility: 0 }; }));
   return L;
 }
@@ -56,27 +63,33 @@ async function openWorker() {
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("lama")), ms))]);
 
 export class YoloPoseProvider {
-  constructor({ model = "n" } = {}) { this.model = model; this.isSimulated = false; this.call = null; this.loaded = null; this.backend = null; this._speed(); this.reset(); }
-  get name() { return NAMES[this.model]; }
+  constructor({ model = "auto" } = {}) { this.model = STEPS[model] ? model : "auto"; this.isSimulated = false; this.call = null; this.have = new Set(); this.used = "n"; this.backend = null; this._speed(); this.reset(); }
+  get name() { return NAMES[this.used]; }
+  get ready() { return !!this.call && this.have.has(this.base); }
+  /** Model yang wajib ada sebelum mulai; pada mode otomatis model teliti menyusul. */
+  get base() { return this.model === "s" ? "s" : "n"; }
   get version() { return `COCO-17 + kaki (BlazePose) · ultralytics 8.4 · ${this.backend === "webgpu" ? "WebGPU" : "WebAssembly"}`; }
-  setModel(m) { this.model = NAMES[m] ? m : "n"; }
-  _speed() { this.live = 0; this.ms = null; this.n = 0; }
+  setModel(m) { const v = STEPS[m] ? m : "auto"; if (v !== this.model) { this.model = v; this._speed(); } }
+  _speed() { this.live = START[this.model]; this.ms = null; this.n = 0; this.tried = false; }
   /** Lupakan orang yang sedang dilacak. */
   reset() { this.track = null; this.feet = null; }
 
   async init() {
-    if (this.loaded === this.model) return;
-    const want = this.model;
-    if (!this.call || this.backend === "webgpu") {
-      this.call?.stop?.();
+    if (this.ready) return;
+    if (!this.call) {
       try { this.call = await openWorker(); }
       catch {   // peramban tanpa module worker: jalankan di utas utama
         const core = await import("./yolo-core.js");
-        this.call = (m) => (m.type === "load" ? core.load(m.model, m.kind) : m.type === "probe" ? core.probe() : core.infer(m.rgba, m.w, m.h, m.minScore));
+        this.call = (m) => (m.type === "load" ? core.load(m.model, m.kind) : m.type === "prefetch" ? core.prefetch(m.model).then(() => {}) : m.type === "probe" ? core.probe(m.model) : core.infer(m.model, m.rgba, m.w, m.h, m.minScore));
       }
+      this.backend = "wasm"; this.have = new Set(); this._speed();
     }
-    await this.call({ type: "load", model: want, kind: "wasm" }); this.backend = "wasm"; this.loaded = want; this._speed();
-    this._gpu(want).catch(() => { /* tetap memakai CPU */ });
+    await this._ensure(this.base); if (this.backend === "wasm" && !this.gpuTried) { this.gpuTried = true; this._gpu(this.base).catch(() => { /* tetap memakai CPU */ }); }
+  }
+  /** Pastikan satu ukuran model siap. Unduhan tidak menahan pembacaan yang sedang berjalan. */
+  async _ensure(size) {
+    if (this.have.has(size)) return;
+    const call = this.call; await call({ type: "prefetch", model: size }); await call({ type: "load", model: size, kind: this.backend }); if (this.call === call) this.have.add(size);
   }
   /** Coba GPU di latar; dipakai hanya bila angkanya sama dengan CPU dan lebih cepat. Analisis tidak menunggu proses ini. */
   async _gpu(want) {
@@ -84,27 +97,42 @@ export class YoloPoseProvider {
     const cpu = this.call, gpu = await openWorker();
     try {
       await within(gpu({ type: "load", model: want, kind: "webgpu" }), 60000);
-      const [a, b] = [await cpu({ type: "probe" }), await within(gpu({ type: "probe" }), 15000)];
+      const [a, b] = [await cpu({ type: "probe", model: want }), await within(gpu({ type: "probe", model: want }), 15000)];
+      while (this.busyPhoto) await new Promise((ok) => setTimeout(ok, 300));   // jangan mengganti mesin di tengah pembacaan foto
       const worst = Math.max(...a.row.map((v, i) => Math.abs(v - b.row[i])));
-      if (!(worst < 2) || b.ms >= a.ms || this.call !== cpu || this.loaded !== want) throw new Error("GPU tidak dipakai");
-      this.call = gpu; this.backend = "webgpu"; this._speed(); setTimeout(cpu.stop, 5000);
+      if (!(worst < 2) || b.ms >= a.ms || this.call !== cpu) throw new Error("GPU tidak dipakai");
+      this.call = gpu; this.backend = "webgpu"; this.have = new Set([want]); this._speed(); setTimeout(cpu.stop, 8000);
     } catch (e) { gpu.stop(); throw e; }
   }
   async _infer(m, redo) {
     try { return await this.call(m); }
     catch (e) {   // GPU terputus di tengah jalan: kembali ke CPU
       if (this.backend !== "webgpu") throw e;
-      this.noGpu = true; this.loaded = null; await this.init(); return this.call(redo());
+      this.noGpu = true; this.call.stop?.(); this.call = null; await this.init(); await this._ensure(m.model); return this.call(redo());
     }
+  }
+  /** Perangkat yang cukup cepat memakai model teliti (small) pada kamera; perkiraan waktunya dari model ringan yang sedang berjalan. */
+  _upgrade() {
+    if (this.model !== "auto" || this.tried || this.live < 4 || navigator.connection?.saveData) return;
+    this.tried = true; const unit = (this.ms * 3.1) / STEPS.auto[this.live][1] ** 2, pick = [0, 1, 2, 3].find((i) => unit * STEPS.auto[i][1] ** 2 <= (i === 3 ? 200 : 110));
+    if (pick == null) { this.call({ type: "prefetch", model: "s" }).catch(() => {}); return; }   // tetap diunduh untuk pembacaan ulang hasil akhir
+    this._ensure("s").then(() => { this.live = pick; this.ms = null; this.n = 0; }).catch(() => { /* tetap model ringan */ });
+  }
+  /** Sesuaikan beban kamera dengan kecepatan perangkat. */
+  _tune(dt) {
+    this.ms = this.ms == null ? dt : this.ms * 0.7 + dt * 0.3; this.n++; const st = STEPS[this.model], next = st[this.live + 1];
+    const slow = this.ms > (st[this.live][0] === "s" ? (st[this.live][1] > 320 ? 150 : 260) : 140);
+    if (next && ((this.n > 5 && slow) || (this.n > 2 && this.ms > 450)) && this.have.has(next[0])) { this.live++; this.ms = null; this.n = 0; return; }
+    if (this.n === 8) this._upgrade();
   }
 
   /** Jalankan model pada sebagian gambar (roi, piksel gambar asli). Hasil sudah dalam piksel gambar asli. */
-  async _people(source, roi, max) {
+  async _people(source, roi, max, model) {
     const scale = Math.min(max / Math.max(roi.w, roi.h), 4), rw = Math.max(1, Math.round(roi.w * scale)), rh = Math.max(1, Math.round(roi.h * scale));
     const w = Math.ceil(rw / 32) * 32, h = Math.ceil(rh / 32) * 32, padX = Math.floor((w - rw) / 2), padY = Math.floor((h - rh) / 2);
     const c = (this.cv ||= document.createElement("canvas")); c.width = w; c.height = h;
     const g = c.getContext("2d", { willReadFrequently: true }); g.fillStyle = "rgb(114,114,114)"; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = "high"; g.drawImage(source, roi.x, roi.y, roi.w, roi.h, padX, padY, rw, rh);
-    const msg = () => ({ type: "infer", rgba: g.getImageData(0, 0, w, h).data, w, h, minScore: MIN_SCORE });
+    this.used = model; const msg = () => ({ type: "infer", model, rgba: g.getImageData(0, 0, w, h).data, w, h, minScore: MIN_SCORE });
     const X = (x) => (x - padX) / scale + roi.x, Y = (y) => (y - padY) / scale + roi.y;
     return (await this._infer(msg(), msg)).map((p) => ({ score: p.score, box: [X(p.box[0]), Y(p.box[1]), X(p.box[2]), Y(p.box[3])], kpts: p.kpts.map(([x, y, v]) => [X(x), Y(y), v]) }));
   }
@@ -147,14 +175,14 @@ export class YoloPoseProvider {
 
   /** Kamera: kunci satu orang lalu ikuti ke mana pun ia bergerak di dalam gambar. */
   async _follow(source, width, height, view) {
-    const now = performance.now(), full = { x: 0, y: 0, w: width, h: height }, max = LIVE[this.live];
+    const now = performance.now(), full = { x: 0, y: 0, w: width, h: height }, [model, max] = STEPS[this.model][this.live];
     let t = this.track; if (t && now - t.at > 1500) t = this.track = null;
     let p = null;
     if (t && now - t.at < 500 && t.k < 15) {            // cukup lihat area di sekitarnya: lebih cepat dan lebih teliti saat orangnya jauh
-      const r = roiOf(t.box, t.vel, width, height); p = samePerson(await this._people(source, r, Math.min(max, 416)), t.box);
+      const r = roiOf(t.box, t.vel, width, height); p = samePerson(await this._people(source, r, Math.min(max, 416), model), t.box);
     }
     const local = !!p;
-    if (!p) { const all = await this._people(source, full, max); p = (t && samePerson(all, t.box)) || (t && now - t.at < 700 ? null : pickPerson(all)); }
+    if (!p) { const all = await this._people(source, full, Math.max(max, 416), model); p = (t && samePerson(all, t.box)) || (t && now - t.at < 700 ? null : pickPerson(all)); }
     if (!p) { this.feet = null; return null; }
     if (!t) this.feet = null;
     const c = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], v = t ? [c(p.box)[0] - c(t.box)[0], c(p.box)[1] - c(t.box)[1]] : [0, 0];
@@ -163,28 +191,38 @@ export class YoloPoseProvider {
   }
 
   async detect(source, { isStatic = false, view = "lateral" } = {}) {
-    if (this.loaded !== this.model) await this.init();
+    if (!this.ready) await this.init();
     const width = source.videoWidth || source.naturalWidth || source.width, height = source.videoHeight || source.naturalHeight || source.height;
     if (!width || !height) return null;
     if (!isStatic) {                                    // ukuran masukan menyesuaikan kecepatan perangkat
       const t0 = performance.now(), r = await this._follow(source, width, height, view), dt = performance.now() - t0;
-      this.ms = this.ms == null ? dt : this.ms * 0.7 + dt * 0.3; this.n++;
-      if (this.n > 5 && this.ms > 140 && this.live < LIVE.length - 1) { this.live++; this.ms = null; this.n = 0; }
+      this._tune(dt);
       return r;
     }
-    const p = pickPerson(await this._people(source, { x: 0, y: 0, w: width, h: height }, PHOTO));
+    this.busyPhoto = true;
+    try { return await this._photo(source, width, height, view); } finally { this.busyPhoto = false; }
+  }
+  /** Foto: teliti lebih penting daripada cepat. */
+  async _photo(source, width, height, view) {
+    let model = this.model === "n" ? "n" : "s"; try { await this._ensure(model); } catch (e) { if (model === "n") throw e; model = "n"; await this._ensure(model); }
+    const full = { x: 0, y: 0, w: width, h: height }; let p = pickPerson(await this._people(source, full, PHOTO, model));
+    if (p) {
+      const area = roiOf(p.box, [0, 0], width, height), more = [];
+      for (const size of PASSES) { const q = (await this._people(source, area, size, model)).map((x) => [x, iou(x.box, p.box)]).sort((a, b) => b[1] - a[1])[0]; if (q && q[1] > 0.4) more.push(q[0]); }
+      p = consensus(p, more);
+    }
     if (p) return this._pack(p, width, height, {}, await this._photoFeet(source, p, width, height, view));
     if (view !== "superior" && view !== "auto") return null;
     // Foto atas yang tidak dikenali pada orientasi aslinya: coba putar, lalu kembalikan koordinatnya.
     for (const deg of [180, 90, 270]) {
       const swap = deg !== 180, cw = swap ? height : width, ch = swap ? width : height, c = document.createElement("canvas"); c.width = cw; c.height = ch;
       const g = c.getContext("2d"); g.translate(cw / 2, ch / 2); g.rotate((deg * Math.PI) / 180); g.drawImage(source, -width / 2, -height / 2, width, height);
-      const q = pickPerson(await this._people(c, { x: 0, y: 0, w: cw, h: ch }, PHOTO)); if (!q) continue;
+      const q = pickPerson(await this._people(c, { x: 0, y: 0, w: cw, h: ch }, PHOTO, model)); if (!q) continue;
       const a = (-deg * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a);
       q.kpts = q.kpts.map(([x, y, v]) => [(x - cw / 2) * cos - (y - ch / 2) * sin + width / 2, (x - cw / 2) * sin + (y - ch / 2) * cos + height / 2, v]);
       return this._pack(q, width, height, { rotatedBy: deg });
     }
     return null;
   }
-  dispose() { this.foot?.then((c) => c.stop?.()).catch(() => {}); this.foot = null; this.call?.stop?.(); this.call = null; this.loaded = null; }
+  dispose() { this.foot?.then((c) => c.stop?.()).catch(() => {}); this.foot = null; this.call?.stop?.(); this.call = null; this.have = new Set(); }
 }

@@ -18,5 +18,6 @@
 - `css/app.css`: semua warna adalah variabel di bagian atas. Terang = putih dan biru; gelap = biru tua. Warna lain hanya untuk status. Huruf: Figtree (`web/fonts`, SIL OFL).
 - `js/ui/art.js`: ilustrasi SVG asli. `Preview()` menampilkan contoh pembacaan sudut; angkanya dihitung dari gambar, bukan dari pengguna.
 - `js/ui/fx.js`: di beranda setiap `.panel` menempel (sticky) lalu tertutup panel berikutnya; di semua halaman isi muncul saat masuk layar dan menghilang saat keluar, ke dua arah. Mati bila perangkat memakai "kurangi gerak", dan tidak dipakai pada layar kamera.
+- Model 3D (`hero3d.js`: `el` = model dan pilihan, `panel` = pengatur sudut) berada di bagian awal beranda; animasi tokoh 2D tetap dipakai di layar masuk.
 - Beranda berpindah satu bagian per gerakan (`paging()` di fx.js): roda/trackpad, PageDown/panah/spasi, usapan jari, dan titik penunjuk di kanan. Panel yang jauh lebih tinggi dari layar mendapat perhentian tambahan (`stopsFor`).
 - Mode dan bahasa: tombol melayang, Profil, atau **Alt+D**.

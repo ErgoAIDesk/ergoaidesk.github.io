@@ -47,8 +47,9 @@ export function assessQuality(frame, meta, env = {}, T = THRESHOLDS) {
     const l = frame.landmarks[LM[k][side]];
     if (!l) return 0;
     const inFrame = l.x >= 0 && l.x <= 1 && l.y >= 0 && l.y <= 1;
-    return inFrame ? l.visibility ?? 0 : 0;
+    return inFrame ? l.raw ?? l.visibility ?? 0 : 0;
   };
+  const unsure = [...core, ...recommended].filter(([k]) => { const l = frame.landmarks[LM[k][side]]; return l?.unsure && l.visibility < C.estimated; }).map(([, n]) => n);
   const missingCore = core.filter(([k]) => vis(k) < C.coreVisible).map(([, n]) => n);
   const missingRec = recommended.filter(([k]) => vis(k) < C.estimated).map(([, n]) => n);
   if (missingCore.length) {
@@ -56,7 +57,8 @@ export function assessQuality(frame, meta, env = {}, T = THRESHOLDS) {
     blockers.push(`Titik penting belum terlihat (${missingCore.join(", ")}).`);
   } else if (missingRec.length) {
     items.push({ id: "body", state: STATE.perlu, text: `Titik inti terlihat. Belum jelas: ${missingRec.join(", ")}; aspek terkait akan "belum dapat dinilai".` });
-  } else items.push({ id: "body", state: STATE.baik, text: "Seluruh titik utama terlihat." });
+  } else if (unsure.length) items.push({ id: "body", state: STATE.perlu, text: `Letak titik belum pasti: ${unsure.join(", ")}; aspek terkait akan "belum dapat dinilai".` });
+  else items.push({ id: "body", state: STATE.baik, text: "Seluruh titik utama terlihat." });
 
   // Jarak kamera (tinggi tubuh di bingkai)
   if (meta.bbox) {
@@ -82,7 +84,7 @@ function assessSuperior(frame, meta, items, blockers, T) {
   const vis = (idx) => {
     const l = frame.landmarks[idx];
     if (!l) return 0;
-    return l.x >= 0 && l.x <= 1 && l.y >= 0 && l.y <= 1 ? l.visibility ?? 0 : 0;
+    return l.x >= 0 && l.x <= 1 && l.y >= 0 && l.y <= 1 ? l.raw ?? l.visibility ?? 0 : 0;
   };
   const core = [["kepala", null], ["bahu kiri", [LM.shoulder.left]], ["bahu kanan", [LM.shoulder.right]]];
   const rec = [["kedua telinga", [LM.ear.left, LM.ear.right]], ["kedua siku", [LM.elbow.left, LM.elbow.right]], ["kedua pergelangan tangan", [LM.wrist.left, LM.wrist.right]]];

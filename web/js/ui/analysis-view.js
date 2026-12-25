@@ -19,6 +19,7 @@ import { coverageView } from "./coverage-view.js";
 
 const CAPTURE_MS = 3000;
 const MIN_FRAMES = 8;
+const SHOTS = [0.2, 0.55, 0.9];     // bagian dari masa rekam yang gambarnya dibaca ulang dengan model teliti
 const providers = { mp: null, demo: null };
 const manual = { distance_cm: "", monitor_height: "", back_contact: "", foot_support: "" };
 let currentView = "lateral";   // pilihan tampak bertahan selama aplikasi terbuka
@@ -27,11 +28,11 @@ async function getProvider(kind, onStatus) {
   if (kind === "demo") { providers.demo ??= new DemoPoseProvider(); return providers.demo; }
   if (!providers.mp) {
     onStatus?.("Memuat model pose… (pertama kali dapat memakan beberapa detik)");
-    const p = new YoloPoseProvider({ model: getSettings().yolo });
+    const p = new YoloPoseProvider({ model: getSettings().pose });
     await p.init();
     providers.mp = p;
-  } else if (providers.mp.loaded !== getSettings().yolo) onStatus?.("Memuat model pose… (pertama kali dapat memakan beberapa detik)");
-  providers.mp.setModel(getSettings().yolo); await providers.mp.init();
+  } else if (!providers.mp.ready) onStatus?.("Memuat model pose… (pertama kali dapat memakan beberapa detik)");
+  providers.mp.setModel(getSettings().pose); await providers.mp.init();
   return providers.mp;
 }
 
@@ -297,6 +298,9 @@ export function AnalysisView(app) {
       const ok = lastQuality.canCapture || provider.isSimulated;
       if (ok) { capture.buf.push(lastMeasure); capture.frame = smoothed; capture.quality = lastQuality; capture.att.push(att); }
       const pct = Math.min(1, (performance.now() - capture.start) / CAPTURE_MS);
+      if (ok && !provider.isSimulated && capture.shots.length < SHOTS.length && pct >= SHOTS[capture.shots.length]) {   // simpan sementara di memori untuk dibaca ulang
+        const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(drawSource, 0, 0, W, H); capture.shots.push({ c, cal: lastCal });
+      }
       progress.firstChild.style.width = `${Math.round(pct * 100)}%`;
       if (pct >= 1 && (capture.buf.length >= MIN_FRAMES || performance.now() - capture.start > 9000)) finishCapture();
     }
@@ -465,7 +469,7 @@ export function AnalysisView(app) {
     if (p.an) return p.an;
     const v = photoView(p);
     if (!p.frame || !v) return null;
-    p.an = analyzeFrame({ frame: p.frame, view: v, manual, brightness: p.brightness ?? 120, line: p.line, manualRoll: p.manualRoll, provider, complexity: getSettings().yolo, source: "upload", id: uid(), name: p.name });
+    p.an = analyzeFrame({ frame: p.frame, view: v, manual, brightness: p.brightness ?? 120, line: p.line, manualRoll: p.manualRoll, provider, complexity: getSettings().pose, source: "upload", id: uid(), name: p.name });
     return p.an;
   }
   function photoStatus(p) {
@@ -622,7 +626,7 @@ export function AnalysisView(app) {
     }
     if (mode !== "live") return;
     if (!provider.isSimulated && !lastQuality?.canCapture) return explainBlock();
-    capture = { start: performance.now(), buf: [], frame: null, quality: null, att: [] };
+    capture = { start: performance.now(), buf: [], frame: null, quality: null, att: [], shots: [] };
     progress.hidden = false; progress.firstChild.style.width = "0%"; setControls();
     toast("Tahan posisi duduk Anda selama 3 detik…");
   }
@@ -631,14 +635,27 @@ export function AnalysisView(app) {
     showMsg(`Analisis belum dapat dimulai: ${reasons.join(" ")} Ikuti petunjuk pada panel kualitas.`, "warn");
     toast("Analisis belum dapat dimulai. Lihat panel kualitas.", "warn");
   }
-  function finishCapture() {
+  async function finishCapture() {
     const c = capture; capture = null; progress.hidden = true; setControls();
     if (c.buf.length < MIN_FRAMES) { showMsg(`Hanya ${c.buf.length} frame yang valid terekam (minimal ${MIN_FRAMES}). Perbaiki kualitas pengambilan lalu ulangi.`, "warn"); return; }
-    finish(aggregate(c.buf, { manual }), c.frame, c.quality, calibrationSummary({ attitude: medianAttitude(c.att), view }));
+    const cal = calibrationSummary({ attitude: medianAttitude(c.att), view }), v = view;
+    let agg = aggregate(c.buf, { manual }), frame = c.frame;
+    if (c.shots.length >= 2) {
+      stopStream(); mode = "starting"; setControls(); const got = [];
+      for (let i = 0; i < c.shots.length; i++) {
+        showMsg(`Membaca ulang gambar ${i + 1} dari ${c.shots.length} dengan model teliti…`, "info");
+        try { let f = await provider.detect(c.shots[i].c, { isStatic: true, view: v }); if (f && v === "superior") f = normalizeSuperiorSides(f); if (f) got.push({ f, m: measure(f, v, { calib: c.shots[i].cal }) }); } catch { /* pakai hasil rekaman langsung */ }
+        c.shots[i].c.width = 0;                                      // gambar dilepas dari memori
+      }
+      if (!root.isConnected) return;
+      const side = got.length ? got[got.length >> 1].m.meta.side : null, same = got.filter((g) => g.m.meta.side === side);
+      if (same.length >= 2) { agg = aggregate(same.map((g) => g.m), { manual }); frame = same[same.length >> 1].f; }
+    }
+    finish(agg, frame, c.quality, cal);
   }
   function finish(agg, frame, quality, cal = null, name = null) {
     const coverage = frame ? buildCoverage(frame, agg.meta) : null;
-    const res = buildResult({ id: uid(), agg, frame, source: providerKind === "demo" ? "demo" : source, provider, complexity: getSettings().yolo, quality, manual, coverage });
+    const res = buildResult({ id: uid(), agg, frame, source: providerKind === "demo" ? "demo" : source, provider, complexity: getSettings().pose, quality, manual, coverage });
     res.calibration = cal ?? calibrationSummary({ view });
     if (name) res.photoName = name;
     stopStream();

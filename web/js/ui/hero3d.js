@@ -279,10 +279,10 @@ export function Hero3D() {
 
   const tune = h("details", { class: "h3d-tune" }, h("summary", {}, "Atur sudut sendiri"), h("div", { class: "h3d-rows" }, ...sliderRows));
   if (typeof matchMedia === "function" && matchMedia("(min-width: 960px)").matches) tune.open = true;
-  const el = h("div", { class: "h3d", role: "group", "aria-label": "Jelajahi postur duduk dalam 3D" },
-    h("div", { class: "h3d-stage" }, canvas, h("span", { class: "h3d-hint", "aria-hidden": "true" }, "Seret untuk memutar")),
-    viewBar, presetBar, tune,
-    h("p", { class: "h3d-note" }, "Ilustrasi, bukan hasil analisis. Rentang mengikuti ambang awal aplikasi yang belum ditinjau ahli."), summary);
+  const group = (label, ...kids) => h("div", { class: "h3d", role: "group", "aria-label": label }, ...kids);
+  const el = group("Jelajahi postur duduk dalam 3D",
+    h("div", { class: "h3d-stage" }, canvas, h("span", { class: "h3d-hint", "aria-hidden": "true" }, "Seret untuk memutar")), viewBar, presetBar, summary);
+  const panel = group("Atur sudut sendiri", tune, h("p", { class: "h3d-note" }, "Ilustrasi, bukan hasil analisis. Rentang mengikuti ambang awal aplikasi yang belum ditinjau ahli."));
 
   let ro = null, io = null;
   const onVis = () => { if (!document.hidden) invalidate(); };
@@ -293,5 +293,5 @@ export function Hero3D() {
     document.addEventListener("visibilitychange", onVis);
     invalidate();
   });
-  return { el, destroy() { cancelAnimationFrame(st.raf); st.raf = 0; ro?.disconnect(); io?.disconnect(); window.removeEventListener("resize", resize); document.removeEventListener("visibilitychange", onVis); } };
+  return { el, panel, destroy() { cancelAnimationFrame(st.raf); st.raf = 0; ro?.disconnect(); io?.disconnect(); window.removeEventListener("resize", resize); document.removeEventListener("visibilitychange", onVis); } };
 }

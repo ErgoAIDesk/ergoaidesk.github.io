@@ -55,8 +55,8 @@ function inspect(frame, idxs, T) {
       const edge = l.x < 0.02 || l.x > 0.98 || l.y < 0.02 || l.y > 0.98;
       vis = out ? 0 : v;
       if (out) { state = "none"; why = "out"; }
-      else if (v < C.estimated) { state = "none"; why = edge ? "out" : "hidden"; }
-      else if (v < C.detected) { state = "partial"; why = "mid"; }
+      else if (v < C.estimated) { state = "none"; why = l.unsure ? "unsure" : edge ? "out" : "hidden"; }
+      else if (v < C.detected) { state = "partial"; why = l.unsure ? "unsureMid" : "mid"; }
       else { state = "ok"; why = null; }
     }
     if (rank[state] > rank[worst.state] || (rank[state] === rank[worst.state] && vis < worst.vis)) worst = { state, vis, why };
@@ -70,6 +70,8 @@ function reasonOf(part, w) {
   if (w.why === "out") return "Berada di luar atau terpotong tepi bingkai. Mundurkan kamera atau geser posisi agar bagian ini masuk bingkai.";
   if (w.why === "model") return "Titik kaki belum tersedia: model kaki masih dimuat atau tidak dapat dijalankan di perangkat ini.";
   if (w.why === "hidden" || w.why === "absent") return `Tidak terdeteksi jelas (keyakinan ${pct(w.vis)}). Kemungkinan tertutup atau pencahayaan kurang: ${part.hide}`;
+  if (w.why === "unsure") return "Letak titik belum pasti: beberapa pembacaan foto ini memberi posisi yang berbeda, sehingga titik tidak dipakai. Foto yang lebih terang, tegak lurus, dan tidak tertutup biasanya membantu.";
+  if (w.why === "unsureMid") return "Letak titik sedikit berbeda antar pembacaan; nilai yang bergantung padanya paling tinggi berstatus perkiraan.";
   if (w.why === "mid") return `Terdeteksi dengan keyakinan sedang (${pct(w.vis)}); nilai yang bergantung padanya paling tinggi berstatus perkiraan.`;
   return "";
 }

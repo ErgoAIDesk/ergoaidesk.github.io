@@ -29,6 +29,8 @@ MoveNet, atau model server): buat kelas provider baru yang memetakan keluarannya
 (`getProvider`). UI, penilaian, dan backend tidak berubah. `demo-provider.js` adalah contoh provider paling kecil.
 Model yang dibundel: YOLO26n/s Pose (AGPL-3.0) dan BlazePose Full untuk kaki (Apache-2.0); lihat `web/vendor/*/README.txt`.
 
+**Foto** dibaca tiga kali (`_photo`: seluruh gambar 640, lalu area orangnya 512 dan 384) dengan YOLO26s lalu digabung `consensus()`; titik yang tidak sepakat diberi `unsure` dan keyakinan diturunkan (`raw` = keyakinan model). **Kamera** memakai tangga `STEPS`: mulai dari nano, naik ke small bila perangkat cukup cepat, turun bila lambat. Setelah "Ambil hasil", tiga gambar dari masa rekam dibaca ulang seperti foto lalu dilepas dari memori. `sw.js` menambahkan header COOP/COEP agar ONNX Runtime dapat memakai beberapa utas (berlaku mulai kunjungan kedua).
+
 ## Alur data satu frame
 `detect` → One-Euro smoothing (`one-euro.js`) → `measure` (sudut mentah + keyakinan per metrik, pilih sisi terlihat, arah hadap, rasio sudut samping) →
 `assessQuality` (gerbang) → `evaluate` (status, basis, alasan, rekomendasi) → `drawPose`. Perekaman 3 detik mengumpulkan `measure` lalu `aggregate` (median, cakupan, sebaran).

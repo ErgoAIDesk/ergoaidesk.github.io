@@ -10,7 +10,7 @@ import { normalizeSuperiorSides } from "../pose/sides.js";
 import { median } from "./geometry.js";
 
 // Titik di luar bingkai dianggap tidak terlihat (model dapat "menebak" titik di luar gambar).
-const vis = (f, i) => { const l = f.landmarks[i]; return !l || l.x < 0 || l.x > 1 || l.y < 0 || l.y > 1 ? 0 : (l.visibility ?? 0); };
+const vis = (f, i) => { const l = f.landmarks[i]; return !l || l.x < 0 || l.x > 1 || l.y < 0 || l.y > 1 ? 0 : (l.raw ?? l.visibility ?? 0); };
 const px = (f, i) => ({ x: f.landmarks[i].x * f.width, y: f.landmarks[i].y * f.height });
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 

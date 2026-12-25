@@ -9,7 +9,7 @@ import { api } from "../api.js";
 import { getAuth, isGuest, logout, showGate, deleteAccount as authDelete } from "../auth.js";
 import { Hero3D } from "./hero3d.js";
 import { goPanel } from "./fx.js";
-import { headArt, eduArt, Preview, BreakTimer } from "./art.js";
+import { headArt, eduArt, BreakTimer } from "./art.js";
 
 const mark = (s) => (s === "sesuai" ? "✓" : s === "perlu_diperhatikan" ? "!" : "?");
 
@@ -28,7 +28,7 @@ export function HomeView() {
     ["Tekukan pergelangan tangan", "tidak dinilai: titik jari tidak dibaca"],
     ["Jarak monitor, tinggi layar, kontak punggung", "tidak diukur dari gambar; diisi pengguna"]
   ];
-  const hero3d = Hero3D(), preview = Preview(), brk = BreakTimer();
+  const hero3d = Hero3D(), brk = BreakTimer();
   const faqs = [
     ["Apakah foto atau video saya dikirim ke server?", "Tidak. Pembacaan titik tubuh berjalan di perangkat Anda. Foto dan video tidak pernah disimpan; yang tersimpan hanya angka hasil, dan hanya bila Anda menekan simpan."],
     ["Seberapa akurat hasilnya?", "Ini skrining awal dari gambar 2D, bukan pengukuran klinis. Akurasi pada orang duduk sungguhan belum divalidasi, jadi hasil berstatus perkiraan dan selalu disertai tingkat keyakinan."],
@@ -46,9 +46,8 @@ export function HomeView() {
         h("div", { class: "controls" },
           h("a", { class: "btn primary lg", href: "#/analisis" }, icon("camera", 20), h("span", {}, t("btn.start"))),
           h("button", { class: "btn quiet lg", type: "button", onclick: () => goPanel(1) }, "Lihat cara memakainya"))),
-      preview.el),
+      hero3d.el, hero3d.panel),
     how,
-    panel("p-3d", "Model 3D", h("div", { class: "sec-head" }, h("h2", {}, "Putar, lalu coba posisinya"), h("p", {}, "Pilih contoh postur atau atur sudutnya sendiri untuk melihat bagian mana yang berubah.")), hero3d.el),
     panel("p-brk", "Jeda", brk.el),
     panel("p-honest", "Yang dibaca",
       h("div", { class: "honest" }, h("div", {}, h("h2", {}, "Yang kami baca, dan yang tidak"), h("p", {}, t("privacy.short")), h("p", {}, h("a", { href: "#/privasi" }, "Baca pemberitahuan privasi"))),
@@ -57,7 +56,7 @@ export function HomeView() {
       h("div", { class: "asks" }, h("h2", {}, "Yang sering ditanyakan"),
         h("div", {}, faqs.map(([q, a]) => h("details", { class: "faq" }, h("summary", {}, h("span", {}, q), h("span", { class: "plus", "aria-hidden": "true" })), h("p", { class: "faq-a" }, a))))),
       h("p", { class: "fineprint" }, t("disclaimer")))
-  ), destroy() { hero3d.destroy(); preview.destroy(); brk.destroy(); } };
+  ), destroy() { hero3d.destroy(); brk.destroy(); } };
   return home;
 }
 /* ------------------------------ Riwayat ------------------------------ */
@@ -179,7 +178,7 @@ export function ProfileView(app) {
         h("div", { class: "grid2" },
           sel("Bahasa", LANGS, s.lang, (v) => { changeLang(v); }),
           sel("Tema", [["system", "Ikuti perangkat"], ["light", "Terang"], ["dark", "Gelap"]], s.theme, (v) => { setSettings({ theme: v }); app.applyTheme(); render(); }),
-          sel("Model YOLO26 Pose", [["n", "Nano: cepat, untuk kamera (6 MB)"], ["s", "Small: lebih teliti, untuk foto (21 MB)"]], s.yolo, (v) => { setSettings({ yolo: v }); render(); }))),
+          sel("Model YOLO26 Pose", [["auto", "Otomatis: teliti untuk foto, menyesuaikan perangkat untuk kamera"], ["s", "Small: selalu teliti (21 MB)"], ["n", "Nano: paling ringan (6 MB)"]], s.pose, (v) => { setSettings({ pose: v }); render(); }))),
       h("div", { class: "card" }, h("h2", { class: "h3" }, "Pengaturan data"),
         toggle("Simpan hasil di perangkat ini", isGuest() ? "Mode tamu: hasil selalu sementara." : "Hanya angka hasil dan titik kerangka. Tanpa foto/video.", isGuest() ? false : s.saveLocal, (v) => { setSettings({ saveLocal: v }); render(); }, isGuest()),
         toggle("Sinkronkan hasil ke akun saya", loggedIn ? "Hanya angka hasil. Bisa dihapus kapan saja." : "Masuk ke akun untuk memakai opsi ini.", s.saveCloud && loggedIn, (v) => { if (!getToken()) return toast("Masuk ke akun terlebih dahulu.", "warn"); setSettings({ saveCloud: v }); render(); }, !loggedIn),

@@ -1,40 +1,42 @@
 // Inti YOLO26 Pose di atas ONNX Runtime Web. Dipakai di dalam worker (yolo-worker.js) atau langsung bila worker tidak tersedia.
 const BASE = new URL("../../vendor/yolo26-pose/", import.meta.url).href;
 export const MODELS = { n: "yolo26n-pose.onnx", s: "yolo26s-pose.onnx" };
-let ort = null, session = null, size = null, backend = null;
+let ort = null, backend = null;
+const sessions = {}, bytes = {};
+/** Unduh model tanpa menahan antrean pembacaan. */
+export const prefetch = (m) => (bytes[m] ||= (async () => { const r = await fetch(BASE + MODELS[m]); if (!r.ok) throw new Error(`Model pose tidak dapat dimuat (${r.status}).`); return new Uint8Array(await r.arrayBuffer()); })().catch((e) => { delete bytes[m]; throw e; }));
 
-async function open(kind, bytes) {
-  ort = await import(BASE + (kind === "webgpu" ? "ort.webgpu.min.mjs" : "ort.wasm.min.mjs"));
+async function open(kind, want) {
+  ort ||= await import(BASE + (kind === "webgpu" ? "ort.webgpu.min.mjs" : "ort.wasm.min.mjs"));
   ort.env.wasm.wasmPaths = BASE; ort.env.logLevel = "error";
   ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-  session = await ort.InferenceSession.create(bytes, { executionProviders: [kind], graphOptimizationLevel: "all" });
-  backend = kind;
+  const b = await prefetch(want); sessions[want] = await ort.InferenceSession.create(b, { executionProviders: [kind], graphOptimizationLevel: "all" });
+  backend = kind; delete bytes[want];
 }
 /** Muat model pada mesin tertentu: "wasm" (CPU) atau "webgpu". */
 export async function load(want, kind = "wasm") {
-  if (session && size === want && backend === kind) return { backend };
-  await session?.release?.(); session = null;
+  if (sessions[want]) return { backend };
   if (kind === "webgpu") { const a = await navigator.gpu?.requestAdapter(); if (!a || a.isFallbackAdapter || a.info?.isFallbackAdapter) throw new Error("GPU tidak tersedia."); }
-  const res = await fetch(BASE + MODELS[want]); if (!res.ok) throw new Error(`Model pose tidak dapat dimuat (${res.status}).`);
-  await open(kind, new Uint8Array(await res.arrayBuffer())); size = want;
+  await open(kind, want);
   return { backend };
 }
 /** Skor pada masukan uji yang tetap, untuk memastikan GPU menghasilkan angka yang sama dengan CPU, beserta waktunya. */
-export async function probe() {
+export async function probe(want) {
   const n = 320, d = new Float32Array(3 * n * n); for (let i = 0; i < d.length; i++) d[i] = (0.5 + 0.5 * Math.sin((i % n) / 23) * Math.cos(Math.floor(i / n) / 17));
-  await exec(d, n, n); const t = performance.now(), o = await exec(d, n, n), A = o.dims[2];
+  await exec(want, d, n, n); const t = performance.now(), o = await exec(want, d, n, n), A = o.dims[2];
   return { ms: performance.now() - t, row: Array.from(o.data.slice(0, A)) };
 }
-async function exec(data, w, h) {
+async function exec(want, data, w, h) {
+  const session = sessions[want];
   const out = await session.run({ [session.inputNames[0]]: new ort.Tensor("float32", data, [1, 3, h, w]) });
   const o = out[session.outputNames[0]]; return { data: o.data, dims: o.dims };
 }
 
 /** rgba: piksel gambar berukuran w×h (kelipatan 32). Hasil: daftar orang { score, box, kpts:[x,y,c]*17 } dalam piksel masukan. */
-export async function infer(rgba, w, h, minScore) {
+export async function infer(want, rgba, w, h, minScore) {
   const N = w * h, x = new Float32Array(3 * N);
   for (let i = 0, j = 0; i < N; i++, j += 4) { x[i] = rgba[j] / 255; x[N + i] = rgba[j + 1] / 255; x[2 * N + i] = rgba[j + 2] / 255; }
-  const { data, dims } = await exec(x, w, h);
+  const { data, dims } = await exec(want, x, w, h);
   return decode(data, dims[2], minScore);
 }
 

@@ -33,6 +33,7 @@ export function stopsFor(heights, { home, header, room, max }) {
   heights.forEach((h, i) => {
     const s = i ? y - header : 0, end = y + h - room, extra = end - s, small = extra <= 110; first.push(out.length);
     out.push(i && small && extra > 0 ? end : s);            // lebih tinggi sedikit saja: cukup satu perhentian (yang terpotong hanya ruang kosong)
+    if (!i && small && extra > 40) out.push(end);           // bagian awal: sisa isinya tetap dapat dicapai
     if (!small) { const n = Math.ceil(extra / ((room - header) * 0.85)); for (let k = 1; k <= n; k++) out.push(s + (extra * k) / n); }
     y += h;
   });
@@ -41,8 +42,9 @@ export function stopsFor(heights, { home, header, room, max }) {
 function layout() {
   if (!panels.length) return;
   const H = head(), room = viewH() - dock(), box = panels[0].parentElement;
-  for (const p of panels) p.style.top = `${Math.min(H, room - p.offsetHeight)}px`;
   const home = box.getBoundingClientRect().top + scrollY;
+  panels[0].style.minHeight = `${Math.max(0, room - home)}px`;      // bagian awal tepat mengisi sisa layar, dengan atau tanpa pita mode tamu
+  for (const p of panels) p.style.top = `${Math.min(H, room - p.offsetHeight)}px`;
   ({ stops, first: starts } = stopsFor(panels.map((p) => p.offsetHeight), { home, header: H, room, max: document.documentElement.scrollHeight - viewH() }));
   paint();
 }

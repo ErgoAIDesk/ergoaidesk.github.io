@@ -81,3 +81,19 @@ Rujukan lain yang hanya terbaca dari cuplikan hasil pencarian web dan **belum di
 - Galat **sudut** telapak (tumit–ujung kaki) pada foto yang sama 1–43°, median sekitar 14°, sedangkan rentang awal hanya 0–20°. Karena itu kemiringan telapak **tidak dinilai**; titik kaki hanya digambar dan dilaporkan keterlihatannya.
 - Tengah kaki dihitung dari tumit dan ujung kaki, bukan dideteksi, dan tidak ada data anotasi untuk mengujinya.
 - Kaki tidak dibaca pada tampak atas. Belum diuji: sepatu gelap di kolong meja, kaus kaki, sandal, dan ponsel nyata.
+
+
+## Ketelitian titik tubuh (Desember 2026)
+Diuji di peramban (Chrome, CPU) pada 19 foto publik yang titiknya ditandai manusia (contoh COCO, OCHuman, CrowdPose, Human-Art, COCO8); 15 foto dengan 189 titik terlihat dapat dicocokkan dengan orang yang dipilih aplikasi. Galat = jarak ke anotasi dibagi akar luas kotak badan.
+
+| | Sebelum (nano, sekali baca) | Sesudah (small, tiga pembacaan) |
+|---|---|---|
+| Median galat titik yang ditampilkan | 2,4% | 2,0% |
+| p90 | 8,8% | 5,4% |
+| Titik tampil yang meleset > 10% | 16 dari 177 (9,0%) | 5 dari 158 (3,2%) |
+| Titik yang ditahan | 12 | 31 (17 di antaranya memang meleset > 5%) |
+
+- **Dasar metode** (`pose/consensus.js`): keyakinan model tidak cukup untuk mengenali titik salah. Pada percobaan pendahuluan, titik yang letaknya berpindah > 4% antar ukuran masukan 48-60% meleset > 10%, padahal keyakinan model mediannya sekitar 0,89.
+- Biaya: 14 titik yang sebenarnya cukup tepat (meleset < 5%) ikut ditahan.
+- Memotong rapat, mencerminkan gambar, dan model lebih besar (m, l, x) diuji dan tidak memberi perbaikan yang konsisten pada set ini.
+- **Keterbatasan:** set kecil, bukan orang duduk di meja; sebagian foto berasal dari data latih COCO, sehingga angka mutlaknya kemungkinan terlalu baik (perbandingan sebelum/sesudah tetap memakai foto yang sama). Batas sebaran dipilih dengan melihat set yang sama. Perlu diuji ulang pada foto workstation sungguhan.

@@ -129,7 +129,7 @@ function drawSuperior(ctx, W, H, S, frame, opts) {
       val = axisDiff(dirDeg(P(sh), P(el)), perp); col = flareCol(val);
     }
     drawBone(sh, el, col, 5); drawBone(el, wr, COLORS.bone, 4); drawBone(wr, ix, COLORS.bone, 3);
-    if (val != null) { const a = P(sh), b = P(el); chip(ctx, (a.x + b.x) / 2, (a.y + b.y) / 2 - 16 * S, `${Math.round(val)}° ${st.upperarm_flare ? STATUS_MARK[st.upperarm_flare.status] : ""}`.trim(), col, S); }
+    if (val != null) { const a = P(sh), b = P(el); chip(ctx, (a.x + b.x) / 2, (a.y + b.y) / 2 - 16 * S, `${Math.round(val)}° ${st.upperarm_flare ? (col === COLORS.boneAttn ? "!" : col === COLORS.boneNA ? "?" : "✓") : ""}`.trim(), col, S); }
   }
 
   // putaran bahu: busur antara sumbu mendatar dan garis bahu
