@@ -193,3 +193,6 @@ details.card:not(.edu)>summary{list-style:none;flex-wrap:nowrap;justify-content:
 @media (max-width:560px){.p-3d .sec-head p{display:none}.p-3d .panel-in{padding-block:1.2rem}.p-3d .h3d{margin-top:.6rem}.p-3d .h3d-stage{margin-bottom:.7rem}.h3d-note{margin-top:.2rem}}
 .auth-side{background:var(--vivid)}
 @media (max-width:899px){body[data-gate="1"]:has(.auth) .topbar .brand,body[data-gate="1"]:has(.auth) .topbar .brand strong{color:#fff}} body[data-gate="1"]:has(.auth) .brand,body[data-gate="1"]:has(.auth) .brand strong{color:#fff}
+.auth-side{background:linear-gradient(150deg,#0b63d6,#0b72ec)}
+.pv-note{background:rgba(6,40,98,.62);color:#fff;border-radius:999px;padding:.25rem .7rem}
+.h3d-hint{background:rgba(6,40,98,.62);color:#fff;border-radius:999px;padding:.25rem .7rem}
