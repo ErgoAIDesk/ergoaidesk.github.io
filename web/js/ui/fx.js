@@ -129,7 +129,7 @@ export function initFx() {
   let last = scrollY, tick = false;
   const update = () => {
     tick = false; const y = scrollY, dy = y - last;
-    top.classList.toggle("show", y > 700); document.body.classList.toggle("scrolled", y > 8); if (panels.length) paint();
+    top.classList.toggle("show", y > (innerWidth < 960 ? 420 : 700)); document.body.classList.toggle("scrolled", y > 8); if (panels.length) paint();
     if (Math.abs(dy) > 6) { document.body.classList.toggle("nav-hide", dy > 0 && y > 140 && innerWidth < 960 && !panels.length); last = y; }
   };
   addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });

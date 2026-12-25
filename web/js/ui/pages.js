@@ -24,7 +24,8 @@ export function HomeView() {
   const analyzed = [
     ["Sudut siku, pinggul, lutut", "dari titik tubuh, perkiraan 2D"],
     ["Kemiringan badan, posisi kepala, lengan atas", "perkiraan dari tampak samping"],
-    ["Tekukan pergelangan tangan dan telapak kaki", "tidak dinilai: YOLO26 Pose tidak membaca titik jari dan tumit"],
+    ["Pergelangan, tengah, dan ujung kaki", "titik digambar bila kaki terlihat; kemiringan telapak tidak dinilai"],
+    ["Tekukan pergelangan tangan", "tidak dinilai: titik jari tidak dibaca"],
     ["Jarak monitor, tinggi layar, kontak punggung", "tidak diukur dari gambar; diisi pengguna"]
   ];
   const hero3d = Hero3D(), preview = Preview(), brk = BreakTimer();
@@ -188,7 +189,7 @@ export function ProfileView(app) {
           h("a", { class: "btn ghost", href: "#/privasi" }, "Kebijakan privasi & penghapusan data"))),
       h("details", { class: "card" }, h("summary", {}, "Lanjutan: alamat server"), h("label", { class: "field" }, h("span", {}, "Alamat API (kosong = server yang sama)"),
         h("input", { type: "url", value: s.apiBase, placeholder: "https://api.contoh.id", onchange: (e) => { setSettings({ apiBase: e.target.value.trim() }); toast("Alamat server disimpan."); } }))),
-      h("div", { class: "card" }, h("h2", { class: "h3" }, "Tentang"), h("p", { class: "small" }, `Ergo AI Desk 0.1.0 · ambang ${THRESHOLDS.version} (${THRESHOLDS.reviewStatus}). Pose: Ultralytics YOLO26 Pose (AGPL-3.0), berjalan di peramban Anda.`), h("p", { class: "small" }, h("a", { href: "vendor/yolo26-pose/README.txt", target: "_blank" }, "Lisensi dan sumber model")))
+      h("div", { class: "card" }, h("h2", { class: "h3" }, "Tentang"), h("p", { class: "small" }, `Ergo AI Desk 0.1.0 · ambang ${THRESHOLDS.version} (${THRESHOLDS.reviewStatus}). Pose: Ultralytics YOLO26 Pose (AGPL-3.0), berjalan di peramban Anda.`), h("p", { class: "small" }, "Titik kaki: Google BlazePose (Apache-2.0)."), h("p", { class: "small" }, h("a", { href: "vendor/yolo26-pose/README.txt", target: "_blank" }, "Lisensi dan sumber model"), " · ", h("a", { href: "vendor/blazepose-foot/README.txt", target: "_blank" }, "Lisensi model kaki")))
     );
   };
 

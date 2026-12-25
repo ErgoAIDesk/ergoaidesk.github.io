@@ -298,7 +298,7 @@ test("cakupan: keyakinan sedang diberi label sebagian dan menyebut persentase", 
 test("cakupan superior: pinggul, lutut, kaki tidak dinilai dan alasan menyebut bidang vertikal", () => {
   const fr = overhead({});
   const cov = buildCoverage(fr, measure(fr, "superior").meta);
-  for (const part of ["hip", "knee", "ankle", "foot"]) {
+  for (const part of ["hip", "knee", "ankle", "midfoot", "toe"]) {
     const c = cov.cells.find((x) => x.part === part && x.side === "left");
     assert.equal(c.state, "skip", part);
     assert.match(c.reason, /tampak atas/);

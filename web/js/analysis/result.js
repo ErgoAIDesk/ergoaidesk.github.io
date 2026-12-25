@@ -8,15 +8,16 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 /** Ambil subset titik untuk menggambar ulang kerangka (BUKAN foto). */
 export function packKeypoints(frame) {
   if (!frame) return [];
-  return JOINTS.concat([0]).map((i) => {
+  return JOINTS.concat([0]).filter((i) => frame.landmarks[i]).map((i) => {
     const l = frame.landmarks[i];
     return { i, x: r3(l.x), y: r3(l.y), v: Math.round((l.visibility ?? 0) * 100) / 100 };
   });
 }
 
 export function unpackKeypoints(kps, width, height) {
-  const L = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0 }));
+  const L = Array.from({ length: 35 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0 }));
   for (const k of kps || []) L[k.i] = { x: k.x, y: k.y, z: 0, visibility: k.v };
+  for (const [m, a, b] of [[33, 29, 31], [34, 30, 32]]) if (!(kps || []).some((k) => k.i === m)) L[m] = { x: (L[a].x + L[b].x) / 2, y: (L[a].y + L[b].y) / 2, z: 0, visibility: Math.min(L[a].visibility, L[b].visibility) };   // hasil lama
   return { landmarks: L, width, height };
 }
 

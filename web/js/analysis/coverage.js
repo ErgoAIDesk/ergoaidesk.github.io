@@ -27,16 +27,19 @@ const PARTS = [
     affects: { lateral: ["hip", "knee", "thigh", "shin"], superior: [] } },
   { id: "ankle", label: "Pergelangan kaki", sided: true, pts: (s) => [LM.ankle[s]],
     hide: "Kaki tertutup kolong meja atau di luar bingkai bawah.",
-    affects: { lateral: ["knee", "shin", "foot"], superior: [] } },
-  { id: "foot", label: "Telapak kaki", sided: true, pts: (s) => [LM.heel[s], LM.toe[s]],
-    hide: "Telapak kaki tertutup kolong meja, sepatu gelap, atau di luar bingkai.",
-    affects: { lateral: ["foot"], superior: [] } }
+    affects: { lateral: ["knee", "shin"], superior: [] } },
+  { id: "midfoot", label: "Tengah kaki", sided: true, pts: (s) => [LM.midfoot[s]],
+    hide: "Kaki tertutup kolong meja, sepatu gelap, atau di luar bingkai.",
+    affects: { lateral: [], superior: [] } },
+  { id: "toe", label: "Ujung kaki", sided: true, pts: (s) => [LM.toe[s]],
+    hide: "Kaki tertutup kolong meja, sepatu gelap, atau di luar bingkai.",
+    affects: { lateral: [], superior: [] } }
 ];
 
 const SIDE_LABEL = { left: "kiri", right: "kanan" };
 
 // Bagian yang tidak dianalisis pada tampak atas: sudutnya terjadi pada bidang vertikal.
-const SUPERIOR_SKIP = new Set(["hip", "knee", "ankle", "foot"]);
+const SUPERIOR_SKIP = new Set(["hip", "knee", "ankle", "midfoot", "toe"]);
 
 /** Nilai terburuk dari titik-titik sebuah bagian: kondisi tiap titik dan mengapa. */
 function inspect(frame, idxs, T) {
@@ -65,7 +68,7 @@ const pct = (v) => `${Math.round(v * 100)}%`;
 
 function reasonOf(part, w) {
   if (w.why === "out") return "Berada di luar atau terpotong tepi bingkai. Mundurkan kamera atau geser posisi agar bagian ini masuk bingkai.";
-  if (w.why === "model") return "Tidak dinilai: YOLO26 Pose membaca 17 titik dan tidak menyediakan titik tumit serta ujung kaki. Catat penyangga kaki secara manual.";
+  if (w.why === "model") return "Titik kaki belum tersedia: model kaki masih dimuat atau tidak dapat dijalankan di perangkat ini.";
   if (w.why === "hidden" || w.why === "absent") return `Tidak terdeteksi jelas (keyakinan ${pct(w.vis)}). Kemungkinan tertutup atau pencahayaan kurang: ${part.hide}`;
   if (w.why === "mid") return `Terdeteksi dengan keyakinan sedang (${pct(w.vis)}); nilai yang bergantung padanya paling tinggi berstatus perkiraan.`;
   return "";

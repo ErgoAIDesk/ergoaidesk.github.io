@@ -28,6 +28,7 @@ export class LandmarkSmoother {
   reset() { this.fx = []; this.fy = []; }
   apply(landmarks, tSec) {
     return landmarks.map((l, i) => {
+      if (l.unsupported || !((l.visibility ?? 1) > 0)) { this.fx[i] = this.fy[i] = undefined; return l; }   // titik hilang: jangan meluncur dari posisi lama
       this.fx[i] ??= new OneEuro(this.opts);
       this.fy[i] ??= new OneEuro(this.opts);
       return { ...l, x: this.fx[i].filter(l.x, tSec), y: this.fy[i].filter(l.y, tSec) };

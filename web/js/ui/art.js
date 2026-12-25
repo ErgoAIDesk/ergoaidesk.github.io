@@ -21,7 +21,7 @@ ${desk ? `<g class="a-desk"><path class="leg" d="M216 184v94M352 184v94" stroke-
 <path class="p-neck" fill="none" stroke-width="14"/><path class="p-body" fill="none" stroke-width="44"/>
 <g class="p-head"><ellipse class="skin" rx="17.500" ry="20.500"/><path class="skin" d="M16-1q7 5 1 8z"/><path class="hair" d="M-18 8C-25-14-14-28 3-27c12 1 18 8 16 15-8-3-15-3-21-1-1 6-3 9-5 12-3-2-6 0-5 4 0 3-2 5-6 5z"/></g>
 <path class="p-arm" fill="none" stroke-width="17"/><path class="p-fore" fill="none" stroke-width="13"/><circle class="p-hand skin" r="7.500"/></g>
-<g class="a-sk"><path class="sk-l" fill="none"/>${"<circle class=\"sk-j\" r=\"4.6\"/>".repeat(7)}</g><circle class="a-ping" r="13"/></svg>`;
+<g class="a-sk"><path class="sk-l" fill="none"/>${"<circle class=\"sk-j\" r=\"4.6\"/>".repeat(7)}${"<circle class=\"sk-j sk-f\" r=\"3.2\"/>".repeat(2)}</g><circle class="a-ping" r="13"/></svg>`;
 
 /** Tokoh yang bisa dipose. opt: { desk, skeleton, focus, t } */
 export function Figure({ desk = true, skeleton = true, focus = null, t = 1, cls = "" } = {}) {
@@ -35,8 +35,9 @@ export function Figure({ desk = true, skeleton = true, focus = null, t = 1, cls 
     q(".p-head").setAttribute("transform", `translate(${P(p.hd)}) rotate(${p.tilt.toFixed(1)})`);
     q(".p-arm").setAttribute("d", `M${P([p.sh[0], p.sh[1] + 8])}L${P(p.el)}`); q(".p-fore").setAttribute("d", `M${P(p.el)}L${P(p.wr)}`);
     q(".p-hand").setAttribute("transform", `translate(${P(p.wr)})`);
-    sk.setAttribute("d", `M${P(p.hd)}L${P(p.sh)}L${P(p.hip)}L${P(p.kn)}L${P(p.an)}M${P(p.sh)}L${P(p.el)}L${P(p.wr)}`);
-    [p.hd, p.sh, p.hip, p.kn, p.an, p.el, p.wr].forEach((a, i) => J[i].setAttribute("transform", `translate(${P(a)})`));
+    const foot = (dx, dy) => [p.an[0] + dx, p.an[1] + dy];
+    sk.setAttribute("d", `M${P(p.hd)}L${P(p.sh)}L${P(p.hip)}L${P(p.kn)}L${P(p.an)}L${P(foot(11, 4))}L${P(foot(21, 6))}M${P(p.sh)}L${P(p.el)}L${P(p.wr)}`);
+    [p.hd, p.sh, p.hip, p.kn, p.an, p.el, p.wr, foot(11, 4), foot(21, 6)].forEach((a, i) => J[i].setAttribute("transform", `translate(${P(a)})`));
     if (scr) scr.setAttribute("transform", `translate(0 ${p.scr.toFixed(1)})`);
     if (focus) ping.setAttribute("transform", focus === "monitor" ? "translate(291 100)" : `translate(${P(p[FOCUS[focus]] || p.sh)})`);
     el.style.setProperty("--good", good.toFixed(3)); el.classList.toggle("good", good > 0.72);

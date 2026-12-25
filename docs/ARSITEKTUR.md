@@ -23,12 +23,11 @@ Menambah tampak baru: tambahkan metrik + urutan di `thresholds.js`, cabang pengu
 
 ## Modul pose yang dapat diganti
 `web/js/pose/yolo-provider.js` mendefinisikan antarmuka:
-`name, version, isSimulated, init(), detect(source,{isStatic}) → {landmarks[33], width, height} | null, setComplexity(), reset(), dispose()`.
-YOLO26 Pose menghasilkan 17 titik COCO yang dipetakan ke 33 indeks internal; titik jari, tumit, dan ujung kaki ditandai `unsupported` dan tidak dinilai. Titik memakai indeks internal 33 titik dan koordinat ternormalisasi (`landmarks.js`). Untuk mengganti model (mis. MediaPipe Tasks `PoseLandmarker`,
+`name, version, isSimulated, init(), detect(source,{isStatic}) → {landmarks[35], width, height} | null, setComplexity(), reset(), dispose()`.
+YOLO26 Pose menghasilkan 17 titik COCO (termasuk pergelangan kaki). Tumit dan ujung kaki dibaca BlazePose Full (`foot-core.js`, worker terpisah, dimuat saat pergelangan kaki pertama kali terlihat) pada orang yang dikunci YOLO, dicocokkan dan ditempel ke pergelangan YOLO (`foot.js`); tengah kaki = titik tengah tumit–ujung kaki. Pada kamera, kaki dibaca di latar tanpa menahan kerangka. `unsupported` = model kaki tidak tersedia; keyakinan 0 = tidak terlihat/tidak cocok. Titik memakai indeks internal 35 titik dan koordinat ternormalisasi (`landmarks.js`). Untuk mengganti model (mis. MediaPipe Tasks `PoseLandmarker`,
 MoveNet, atau model server): buat kelas provider baru yang memetakan keluarannya ke format itu, lalu ganti satu baris di `analysis-view.js`
 (`getProvider`). UI, penilaian, dan backend tidak berubah. `demo-provider.js` adalah contoh provider paling kecil.
-Model yang dibundel: pose-js 0.5.1675469404 (Apache-2.0) dengan `pose_landmark_lite` dan `full`.
-Catatan: solusi JS "legacy" ini tidak lagi dikembangkan aktif oleh Google; provider `PoseLandmarker` Tasks adalah jalur peningkatan yang dianjurkan.
+Model yang dibundel: YOLO26n/s Pose (AGPL-3.0) dan BlazePose Full untuk kaki (Apache-2.0); lihat `web/vendor/*/README.txt`.
 
 ## Alur data satu frame
 `detect` → One-Euro smoothing (`one-euro.js`) → `measure` (sudut mentah + keyakinan per metrik, pilih sisi terlihat, arah hadap, rasio sudut samping) →

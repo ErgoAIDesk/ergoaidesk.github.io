@@ -202,7 +202,7 @@ export function drawPose(ctx, W, H, frame, opts = {}) {
   // tulang: sisi terlihat lebih tebal, sisi jauh lebih tipis
   const sideSet = new Set(Object.values(LM).flatMap((v) => (typeof v === "object" ? [v[side]] : [])));
   const boneColor = (a, b) => {
-    const map = { "11-13": "upperarm", "13-15": "forearm", "11-23": "trunk", "23-25": "thigh", "25-27": "shin", "7-11": "neck", "15-19": "wrist", "27-29": "foot", "29-31": "foot", "27-31": "foot" };
+    const map = { "11-13": "upperarm", "13-15": "forearm", "11-23": "trunk", "23-25": "thigh", "25-27": "shin", "7-11": "neck", "15-19": "wrist", };
     const m = status[map[`${a}-${b}`]];
     return m ? STATUS_COLOR[m.status] : COLORS.bone;
   };
@@ -243,7 +243,7 @@ export function drawPose(ctx, W, H, frame, opts = {}) {
   ctx.save();
   for (const i of JOINTS) {
     if (!vis(i)) continue;
-    const p = P(i), near = sideSet.has(i), r = (near ? 6.5 : 4.5) * S;
+    const p = P(i), near = sideSet.has(i), r = (near ? (i >= 31 ? 5.2 : 6.5) : i >= 31 ? 3.8 : 4.5) * S;
     ctx.globalAlpha = Math.min(1, 0.4 + 0.6 * p.v);
     ctx.fillStyle = COLORS.joint; ctx.strokeStyle = COLORS.ring; ctx.lineWidth = 2.4 * S;
     ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();

@@ -74,4 +74,10 @@ Rujukan lain yang hanya terbaca dari cuplikan hasil pencarian web dan **belum di
 - Rujukan di atas menilai model lain (termasuk BlazePose/MediaPipe) dan **tidak** membuktikan akurasi YOLO26 Pose di aplikasi ini.
 - Yang sudah diperiksa: keluaran di peramban cocok dengan pustaka Ultralytics di Python pada dua foto tampak atas (selisih 1-2 piksel, kecuali titik di tepi foto); pelacakan pada video buatan (orang bergerak di seluruh gambar, orang lain diam di latar) tidak pernah berpindah orang.
 - Belum diperiksa: foto samping orang duduk sungguhan, ponsel nyata, WebGPU pada GPU nyata, dan kesesuaian ambang keyakinan (dibuat untuk model lama) dengan skor YOLO.
-- Tekukan pergelangan tangan dan kemiringan telapak kaki tidak lagi dinilai karena titiknya tidak ada pada YOLO.
+- Tekukan pergelangan tangan tidak dinilai karena titik jari tidak ada pada YOLO.
+
+## Titik kaki (BlazePose Full, Desember 2026)
+- Diuji pada 4 foto contoh COCO-WholeBody (repo uji mmpose) yang titik kakinya ditandai manusia: 12 ujung kaki, 13 tumit. Median galat ujung kaki 2,8% dan tumit 2,8% dari ukuran badan (akar luas kotak badan); 9 dari 12 ujung kaki di bawah 5%. Foto olahraga/luar ruang, bukan orang duduk di meja, dan jumlahnya sangat kecil.
+- Galat **sudut** telapak (tumit–ujung kaki) pada foto yang sama 1–43°, median sekitar 14°, sedangkan rentang awal hanya 0–20°. Karena itu kemiringan telapak **tidak dinilai**; titik kaki hanya digambar dan dilaporkan keterlihatannya.
+- Tengah kaki dihitung dari tumit dan ujung kaki, bukan dideteksi, dan tidak ada data anotasi untuk mengujinya.
+- Kaki tidak dibaca pada tampak atas. Belum diuji: sepatu gelap di kolong meja, kaus kaki, sandal, dan ponsel nyata.

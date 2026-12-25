@@ -3,8 +3,8 @@
 import { h } from "./dom.js";
 
 const MARK = { ok: ["✓", "Jelas"], partial: ["◐", "Kurang jelas"], none: ["✕", "Tidak terlihat"], skip: ["–", "Tidak dinilai"] };
-const PART_ORDER = ["head", "shoulder", "elbow", "wrist", "hip", "knee", "ankle", "foot"];
-const PART_LABEL = { head: "Kepala dan leher", shoulder: "Bahu", elbow: "Siku", wrist: "Pergelangan dan tangan", hip: "Pinggul", knee: "Lutut", ankle: "Pergelangan kaki", foot: "Telapak kaki" };
+const PART_ORDER = ["head", "shoulder", "elbow", "wrist", "hip", "knee", "ankle", "midfoot", "toe", "foot"];
+const PART_LABEL = { head: "Kepala dan leher", shoulder: "Bahu", elbow: "Siku", wrist: "Pergelangan dan tangan", hip: "Pinggul", knee: "Lutut", ankle: "Pergelangan kaki", midfoot: "Tengah kaki", toe: "Ujung kaki", foot: "Telapak kaki" };
 
 const cellEl = (c) => {
   const [m, t] = MARK[c.state];

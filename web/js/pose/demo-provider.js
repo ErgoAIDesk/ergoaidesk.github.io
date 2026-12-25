@@ -17,7 +17,7 @@ export class DemoPoseProvider {
     const height = source?.videoHeight || source?.naturalHeight || source?.height || 480;
     const t = isStatic ? 0 : (performance.now() - this.t0) / 1000;
     const W = width, H = height;
-    const L = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0, unsupported: true }));   // seperti YOLO: titik di luar 17 COCO tidak tersedia
+    const L = Array.from({ length: 35 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0, unsupported: true }));   // titik jari tidak tersedia
     const set = (i, px, py, v = 0.97) => { L[i] = { x: px / W, y: py / H, z: 0, visibility: v }; };
     const s = H / 480;
     if (view === "superior") return this._superior(L, set, W, H, s, t, width, height);
@@ -40,6 +40,8 @@ export class DemoPoseProvider {
     set(13, el.x, el.y); set(15, wr.x, wr.y);
     set(23, hip.x, hip.y); set(24, hip.x - 10 * s, hip.y, 0.45);
     set(25, kn.x, kn.y); set(27, an.x, an.y);
+    const he = { x: an.x - 14 * s, y: an.y + 20 * s }, to = { x: an.x + 44 * s, y: an.y + 24 * s };
+    set(29, he.x, he.y); set(31, to.x, to.y); set(33, (he.x + to.x) / 2, (he.y + to.y) / 2);
     return { landmarks: L, width, height };
   }
 

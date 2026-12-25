@@ -106,7 +106,7 @@ class InputsIn(BaseModel):
 
 
 class KeypointIn(BaseModel):
-    i: int = Field(ge=0, le=32)
+    i: int = Field(ge=0, le=34)
     x: float = Field(ge=-1, le=2)
     y: float = Field(ge=-1, le=2)
     v: float = Field(ge=0, le=1)

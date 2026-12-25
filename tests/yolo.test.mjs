@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { decode } from "../web/js/pose/yolo-core.js";
 import { toLandmarks, pickPerson, samePerson, roiOf, COCO_TO_LM } from "../web/js/pose/yolo-provider.js";
+import { footRoi, matchFeet, placeFeet, wantsFoot } from "../web/js/pose/foot.js";
 import { LM } from "../web/js/pose/landmarks.js";
 import { buildCoverage } from "../web/js/analysis/coverage.js";
 
@@ -26,12 +27,30 @@ test("koordinat dikembalikan ke gambar asli setelah skala dan bantalan", () => {
   assert.ok(Math.abs(L[0].x - 0.5) < 1e-9 && Math.abs(L[0].y - 0.5) < 1e-9);
   assert.ok(L[LM.toe.left].unsupported && L[LM.toe.left].visibility === 0);
 });
-test("telapak kaki dijelaskan sebagai batas model, bukan tertutup", () => {
-  const L = toLandmarks(Array(17).fill([100, 100, 0.9]), { scale: 1, padX: 0, padY: 0, width: 200, height: 200 });
-  const c = buildCoverage({ landmarks: L, width: 200, height: 200 }, { view: "lateral", side: "left" }).cells.find((x) => x.part === "foot" && x.side === "left");
-  assert.equal(c.state, "none"); assert.match(c.reason, /17 titik/);
+const cellOf = (L, part) => buildCoverage({ landmarks: L, width: 200, height: 200 }, { view: "lateral", side: "left" }).cells.find((x) => x.part === part && x.side === "left");
+test("tengah dan ujung kaki: model belum ada, kaki tertutup, dan kaki terlihat dibedakan", () => {
+  const k = Array(17).fill([100, 100, 0.9]), o = { scale: 1, padX: 0, padY: 0, width: 200, height: 200 };
+  for (const p of ["midfoot", "toe"]) {
+    assert.match(cellOf(toLandmarks(k, o), p).reason, /model kaki/);
+    const hid = cellOf(toLandmarks(k, { ...o, feet: [null, null] }), p); assert.equal(hid.state, "none"); assert.match(hid.reason, /Tidak terdeteksi/);
+    const f = { heel: [90, 110, 0.9], toe: [120, 112, 0.9], mid: [105, 111, 0.9] }; assert.equal(cellOf(toLandmarks(k, { ...o, feet: [f, null] }), p).state, "ok");
+  }
 });
-
+const body = () => { const k = Array.from({ length: 17 }, () => [100, 100, 0.9]); k[0] = [100, 20, 0.9]; k[5] = k[6] = [100, 40, 0.9]; k[15] = [140, 190, 0.9]; k[16] = [170, 188, 0.9]; return k; };
+const foot = (x, y, v = 0.95) => ({ ankle: [x, y, v], heel: [x - 6, y + 8, v], toe: [x + 22, y + 10, v] });
+test("kaki ditempel pada pergelangan YOLO, sisi tertukar dikenali, tengah kaki di antara tumit dan ujung", () => {
+  const k = body(), { r } = footRoi(k, [90, 10, 190, 200]), off = matchFeet(k, { score: 1, side: [foot(172, 190), foot(143, 191)] }, r), p = placeFeet(k, off, r);
+  assert.ok(Math.abs(p[0].toe[0] - 162) < 1e-6 && Math.abs(p[0].toe[1] - 200) < 1e-6);
+  assert.ok(Math.abs(p[0].mid[0] - (p[0].heel[0] + p[0].toe[0]) / 2) < 1e-6);
+  assert.ok(Math.abs(p[1].toe[0] - 192) < 1e-6);
+});
+test("kaki ditolak bila tidak cocok dengan pergelangan, skor rendah, atau pergelangan tidak terlihat", () => {
+  const k = body(), { r } = footRoi(k, [90, 10, 190, 200]);
+  assert.equal(matchFeet(k, { score: 1, side: [foot(60, 120), foot(171, 189)] }, r)[0], null);
+  assert.deepEqual(matchFeet(k, { score: 0.2, side: [foot(140, 190), foot(170, 188)] }, r), [null, null]);
+  const h = body(); h[15] = [140, 190, 0.1]; assert.equal(placeFeet(h, matchFeet(k, { score: 1, side: [foot(140, 190), foot(170, 188)] }, r), r)[0], null);
+  assert.equal(wantsFoot(h.map((q) => [q[0], q[1], 0.1]), 200, 200), false);
+});
 test("pelacakan: tetap pada orang yang sama walau orang lain lebih besar, dan ikut saat bergerak cepat", () => {
   const a = { score: 0.6, box: [130, 100, 230, 300] }, big = { score: 0.95, box: [400, 0, 900, 600] };
   assert.equal(samePerson([big, a], [100, 100, 200, 300]), a);
