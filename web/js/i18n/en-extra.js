@@ -1,5 +1,12 @@
 // Tambahan terjemahan tulisan tangan (elemen statis di index.html, pemilih bahasa, label berbentuk "Label: —").
 export const EXTRA_PAIRS = [
+  ["Bagian halaman", "Page sections"],
+  ["Cara memakai", "How to use"],
+  ["Awal", "Start"],
+  ["Model 3D", "3D model"],
+  ["Jeda", "Break"],
+  ["Yang dibaca", "What we read"],
+  ["Tanya jawab", "Questions"],
   ["Kenali posisi duduk Anda saat bekerja", "See how you sit while you work"],
   ["Arahkan kamera dari samping, atau unggah foto. Ergo AI Desk membaca sudut tubuh Anda dan menunjukkan apa yang bisa disesuaikan.", "Point the camera from the side, or upload a photo. Ergo AI Desk reads your body angles and shows what you could adjust."],
   ["Contoh tampilan", "Example view"],

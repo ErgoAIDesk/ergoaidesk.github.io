@@ -8,7 +8,7 @@ const COLORS = { bone: "#4fd6a0", boneAttn: "#ffb066", boneNA: "#b4c5d3", joint:
 
 export function paintBackground(ctx, W, H) {
   const g = ctx.createRadialGradient(W * 0.5, H * 0.5, H * 0.05, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
-  g.addColorStop(0, "#4d82b0"); g.addColorStop(0.45, "#3c6d99"); g.addColorStop(1, "#2a5177");
+  g.addColorStop(0, "#2a93f6"); g.addColorStop(0.45, "#1473dd"); g.addColorStop(1, "#0c4fa8");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = "rgba(255,255,255,.04)"; ctx.lineWidth = 1;
   const step = Math.round(Math.min(W, H) / 12);

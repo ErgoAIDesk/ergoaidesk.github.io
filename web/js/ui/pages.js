@@ -8,6 +8,7 @@ import { listHistory, deleteResult, clearHistory, getSettings, setSettings, getT
 import { api } from "../api.js";
 import { getAuth, isGuest, logout, showGate, deleteAccount as authDelete } from "../auth.js";
 import { Hero3D } from "./hero3d.js";
+import { goPanel } from "./fx.js";
 import { headArt, eduArt, Preview, BreakTimer } from "./art.js";
 
 const mark = (s) => (s === "sesuai" ? "✓" : s === "perlu_diperhatikan" ? "!" : "?");
@@ -34,24 +35,24 @@ export function HomeView() {
     ["Bagaimana jika ada bagian tubuh yang tidak terlihat?", "Bagian itu ditandai “belum dapat dinilai” beserta alasannya. Aplikasi tidak mengarang angka."],
     ["Apakah ini pengganti ahli ergonomi atau petugas K3?", "Bukan. Hasilnya hanya panduan awal; keputusan akhir tetap pada penilaian ahli."]
   ];
-  const panel = (cls, ...kids) => h("section", { class: `panel ${cls}` }, h("div", { class: "panel-in" }, kids));
-  const how = panel("p-how", h("h2", {}, "Cara memakainya"), h("ol", { class: "steps" }, steps.map(([n, a, b]) => h("li", {}, h("span", { class: "step-n", "aria-hidden": "true" }, n), h("div", {}, h("h3", {}, a), h("p", {}, b))))));
+  const panel = (cls, name, ...kids) => h("section", { class: `panel ${cls}`, "data-name": name }, h("div", { class: "panel-in" }, kids));
+  const how = panel("p-how", "Cara memakai", h("h2", {}, "Cara memakainya"), h("ol", { class: "steps" }, steps.map(([n, a, b]) => h("li", {}, h("span", { class: "step-n", "aria-hidden": "true" }, n), h("div", {}, h("h3", {}, a), h("p", {}, b))))));
   const home = { el: h("section", { class: "view home" },
-    panel("p-hero",
+    panel("p-hero", "Awal",
       h("div", { class: "hero-text" },
         h("h1", {}, "Kenali posisi duduk Anda saat bekerja"),
         h("p", { class: "lead" }, "Arahkan kamera dari samping, atau unggah foto. Ergo AI Desk membaca sudut tubuh Anda dan menunjukkan apa yang bisa disesuaikan."),
         h("div", { class: "controls" },
           h("a", { class: "btn primary lg", href: "#/analisis" }, icon("camera", 20), h("span", {}, t("btn.start"))),
-          h("button", { class: "btn quiet lg", type: "button", onclick: () => how.scrollIntoView({ behavior: "smooth", block: "start" }) }, "Lihat cara memakainya"))),
+          h("button", { class: "btn quiet lg", type: "button", onclick: () => goPanel(1) }, "Lihat cara memakainya"))),
       preview.el),
     how,
-    panel("p-3d", h("div", { class: "sec-head" }, h("h2", {}, "Putar, lalu coba posisinya"), h("p", {}, "Pilih contoh postur atau atur sudutnya sendiri untuk melihat bagian mana yang berubah.")), hero3d.el),
-    panel("p-brk", brk.el),
-    panel("p-honest",
+    panel("p-3d", "Model 3D", h("div", { class: "sec-head" }, h("h2", {}, "Putar, lalu coba posisinya"), h("p", {}, "Pilih contoh postur atau atur sudutnya sendiri untuk melihat bagian mana yang berubah.")), hero3d.el),
+    panel("p-brk", "Jeda", brk.el),
+    panel("p-honest", "Yang dibaca",
       h("div", { class: "honest" }, h("div", {}, h("h2", {}, "Yang kami baca, dan yang tidak"), h("p", {}, t("privacy.short")), h("p", {}, h("a", { href: "#/privasi" }, "Baca pemberitahuan privasi"))),
         h("ul", { class: "analyzed" }, analyzed.map(([a, b]) => h("li", {}, h("strong", {}, a), h("span", { class: "muted" }, b)))))),
-    panel("p-ask",
+    panel("p-ask", "Tanya jawab",
       h("div", { class: "asks" }, h("h2", {}, "Yang sering ditanyakan"),
         h("div", {}, faqs.map(([q, a]) => h("details", { class: "faq" }, h("summary", {}, h("span", {}, q), h("span", { class: "plus", "aria-hidden": "true" })), h("p", { class: "faq-a" }, a))))),
       h("p", { class: "fineprint" }, t("disclaimer")))
